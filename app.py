@@ -415,6 +415,14 @@ st.markdown("""
         background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14);
     }
     section[data-testid="stSidebar"] div[data-testid="stMetricValue"] { color: #A5D6A7; }
+    section[data-testid="stSidebar"] div[data-testid="stAlert"] {
+        background: rgba(102,187,106,.20); border: 1px solid rgba(165,214,167,.55); border-radius: 12px;
+    }
+    section[data-testid="stSidebar"] div[data-testid="stAlert"] * { color: #EAF7EA !important; }
+    section[data-testid="stSidebar"] .stButton button {
+        background: rgba(255,255,255,.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,.4);
+    }
+    section[data-testid="stSidebar"] .stButton button:hover { background: rgba(255,255,255,.22); }
 
     .footer-note { text-align: center; color: #8AA08D; font-size: .82rem; margin-top: 2.4rem; }
 
