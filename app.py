@@ -527,6 +527,46 @@ st.markdown("""
         .feature-grid, .steps { grid-template-columns: 1fr; }
         .hero-stat { min-width: 44%; }
     }
+
+    /* ---------- Smooth motion polish ---------- */
+    html { scroll-behavior: smooth; }
+    .hero, .feature-card, .step, .result-card, .hero-stat,
+    div[data-testid="stMetric"], .stButton button, .stDownloadButton button {
+        -webkit-backface-visibility: hidden; backface-visibility: hidden;
+        transform: translateZ(0);
+        transition: transform .45s cubic-bezier(.22,1,.36,1),
+                    box-shadow .45s cubic-bezier(.22,1,.36,1),
+                    background .35s ease, border-color .35s ease;
+    }
+    .feature-card { animation: fadeUp .8s cubic-bezier(.22,1,.36,1) both; }
+    .feature-card:nth-child(2) { animation-delay: .12s; }
+    .feature-card:nth-child(3) { animation-delay: .24s; }
+    .hero-stat { animation: fadeUp .8s cubic-bezier(.22,1,.36,1) both; }
+    .hero-stat:nth-child(2) { animation-delay: .1s; }
+    .hero-stat:nth-child(3) { animation-delay: .2s; }
+    .hero-stat:nth-child(4) { animation-delay: .3s; }
+    .step { animation: fadeUp .8s cubic-bezier(.22,1,.36,1) both; }
+    .step:nth-child(2) { animation-delay: .12s; }
+    .step:nth-child(3) { animation-delay: .24s; }
+    div[data-testid="stTabs"] div[data-baseweb="tab-panel"] {
+        animation: tabIn .55s cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes tabIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    div[data-testid="stTabs"] button[data-baseweb="tab"] {
+        transition: background .35s ease, color .35s ease, transform .35s cubic-bezier(.22,1,.36,1);
+    }
+    div[data-testid="stTabs"] button[data-baseweb="tab"]:hover { transform: translateY(-2px); }
+    .stButton button, .stDownloadButton button {
+        transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease, background .3s ease;
+    }
+    input, textarea { transition: border-color .3s ease, box-shadow .3s ease !important; }
+    input:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(67,160,71,.25) !important; }
+    div[data-testid="stImage"] img {
+        border-radius: 16px; transition: transform .6s cubic-bezier(.22,1,.36,1), box-shadow .6s ease;
+    }
+    div[data-testid="stImage"] img:hover { transform: scale(1.02); box-shadow: 0 18px 36px rgba(27,94,32,.22); }
+    .leaf-float { animation-timing-function: cubic-bezier(.45,0,.55,1); }
+    div[data-testid="stChatMessage"] { animation: fadeUp .5s cubic-bezier(.22,1,.36,1) both; }
     </style>
 """, unsafe_allow_html=True)
 
@@ -989,16 +1029,16 @@ def render_agent(state: str = "idle", height: int = 300):
                align-items: center; justify-content: center; perspective: 900px; }
       .glow { position: absolute; width: 240px; height: 240px; border-radius: 50%;
               background: radial-gradient(circle, rgba(102,187,106,.45), rgba(102,187,106,0) 70%);
-              animation: pulse 2.4s ease-in-out infinite; }
+              animation: pulse 3.2s cubic-bezier(.45,0,.55,1) infinite; }
       @keyframes pulse { 0%,100% { transform: scale(.9); opacity:.7; } 50% { transform: scale(1.12); opacity:1; } }
       .ring { position: absolute; width: 196px; height: 196px; border-radius: 50%;
-              border: 3px dashed rgba(46,125,50,.45); animation: spin 9s linear infinite; }
+              border: 3px dashed rgba(46,125,50,.45); animation: spin 16s linear infinite; }
       .ring2 { width: 232px; height: 232px; border-color: rgba(46,125,50,.22);
-               animation: spinRev 14s linear infinite; }
+               animation: spinRev 22s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
       @keyframes spinRev { to { transform: rotate(-360deg); } }
       .robot { position: relative; width: 128px; height: 150px; transform-style: preserve-3d;
-               animation: bob 2.6s ease-in-out infinite; z-index: 2; }
+               animation: bob 3.4s cubic-bezier(.45,0,.55,1) infinite; z-index: 2; }
       @keyframes bob { 0%,100% { transform: translateY(0) rotateY(-7deg); }
                        50% { transform: translateY(-13px) rotateY(7deg); } }
       .antenna { position: absolute; left: 50%; top: -24px; width: 5px; height: 26px;
@@ -1042,7 +1082,7 @@ def render_agent(state: str = "idle", height: int = 300):
              background: linear-gradient(160deg, #A5D6A7, #43A047);
              box-shadow: 0 10px 16px rgba(27,94,32,.25); transform-origin: top center; }
       .arm.l { left: 2px; transform: rotate(24deg); }
-      .arm.r { right: 2px; transform: rotate(-24deg); animation: wave 1.8s ease-in-out infinite; }
+      .arm.r { right: 2px; transform: rotate(-24deg); animation: wave 2.4s cubic-bezier(.45,0,.55,1) infinite; }
       @keyframes wave { 0%,100% { transform: rotate(-24deg); } 50% { transform: rotate(-58deg); } }
       .scanning .arm.r { animation: pointArm .8s ease-in-out infinite alternate; }
       @keyframes pointArm { from { transform: rotate(-70deg); } to { transform: rotate(-38deg); } }
@@ -1050,7 +1090,7 @@ def render_agent(state: str = "idle", height: int = 300):
                 background: radial-gradient(ellipse, rgba(27,94,32,.35), rgba(27,94,32,0) 70%);
                 animation: shadowPulse 2.6s ease-in-out infinite; }
       @keyframes shadowPulse { 0%,100% { transform: scaleX(1); opacity:.8; } 50% { transform: scaleX(.78); opacity:.5; } }
-      .orbit { position: absolute; font-size: 21px; animation: orbit 6s linear infinite; z-index: 3; }
+      .orbit { position: absolute; font-size: 21px; animation: orbit 9s linear infinite; z-index: 3; }
       @keyframes orbit {
         0% { transform: rotate(0deg) translateX(112px) rotate(0deg); }
         100% { transform: rotate(360deg) translateX(112px) rotate(-360deg); } }
@@ -1121,7 +1161,12 @@ with st.sidebar:
     st.metric(tr("Diagnoses Run"), len(st.session_state.history))
     if disease_model is not None:
         num_classes = len(class_indices) if class_indices else "19"
-        st.success(f"{tr('Model loaded')} 🎯 ({num_classes} {tr('classes')})")
+        st.markdown(
+            f'<div style="background:rgba(102,187,106,.22);border:1px solid rgba(165,214,167,.6);'
+            f'border-radius:12px;padding:.65rem .9rem;color:#EAF7EA;font-weight:700;">'
+            f'✅ {tr("Model loaded")} 🎯 ({num_classes} {tr("classes")})</div>',
+            unsafe_allow_html=True,
+        )
     else:
         st.error(tr("Model failed to load"))
 
