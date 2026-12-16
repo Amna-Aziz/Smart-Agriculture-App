@@ -26,6 +26,7 @@ from agrismart_logic import (
 from assistant import get_agri_assistant_response
 from data import (
     DISEASE_LIBRARY,
+    EXTRA_LIBRARY,
     SPECIALIZED_TREATMENT,
     URDU_ASSISTANT_RESPONSES,
     URDU_DISEASE_NAMES,
