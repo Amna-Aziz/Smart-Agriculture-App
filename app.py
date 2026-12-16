@@ -46,6 +46,30 @@ URDU_UI = {
     "Plant Leaf Pathogen Identification": "پودوں کے پتوں کی بیماری کی شناخت",
     "Upload a leaf image to run AI-powered disease classification and get an actionable treatment plan.": "بیماری کی شناخت اور علاج کا مشورہ حاصل کرنے کے لیے پتے کی تصویر اپ لوڈ کریں۔",
     "Upload a leaf image on the left to see diagnostic results here.": "تشخیص کے نتائج دیکھنے کے لیے بائیں جانب پتے کی تصویر اپ لوڈ کریں۔",
+    "Smart farming, made simple": "ذہین کاشتکاری، آسان انداز میں",
+    "Diagnose leaf disease, plan soil nutrition, and check spray weather — in English or Urdu.": "پتوں کی بیماری کی تشخیص، مٹی کی غذائیت کا منصوبہ اور اسپرے کے موسم کی جانچ — انگریزی یا اردو میں۔",
+    "Disease classes": "بیماری کی اقسام",
+    "Crops supported": "معاون فصلیں",
+    "Languages": "زبانیں",
+    "PDF + audio reports": "پی ڈی ایف + آڈیو رپورٹ",
+    "Leaf diagnosis": "پتوں کی تشخیص",
+    "Upload a leaf photo and get the disease, confidence, severity and treatment plan in seconds.": "پتے کی تصویر اپ لوڈ کریں اور بیماری، اعتماد، شدت اور علاج کا منصوبہ چند سیکنڈ میں حاصل کریں۔",
+    "Soil & fertilizer": "مٹی اور کھاد",
+    "Turn soil test values into a nutrient advisory and exact Urea, DAP and Potash quantities.": "مٹی کے ٹیسٹ کو غذائی مشورے اور یوریا، ڈی اے پی اور پوٹاش کی درست مقدار میں بدلیں۔",
+    "Weather & spray window": "موسم اور اسپرے کا وقت",
+    "Live weather, spray safety index, and what to sow in the current season.": "تازہ موسم، اسپرے کی حفاظت کا اشاریہ، اور موجودہ موسم میں بوائی کا مشورہ۔",
+    "How it works": "یہ کیسے کام کرتا ہے",
+    "1 · Upload": "1 · اپ لوڈ کریں",
+    "Take a clear, close-up photo of the affected leaf.": "متاثرہ پتے کی صاف، قریب سے لی گئی تصویر لیں۔",
+    "2 · AI diagnosis": "2 · اے آئی تشخیص",
+    "The ResNet50 model identifies the disease and its severity.": "ResNet50 ماڈل بیماری اور اس کی شدت کی شناخت کرتا ہے۔",
+    "3 · Act": "3 · عمل کریں",
+    "Follow the treatment plan, or download the PDF report.": "علاج کے منصوبے پر عمل کریں، یا پی ڈی ایف رپورٹ ڈاؤن لوڈ کریں۔",
+    "Supported crops": "معاون فصلیں",
+    "Apple · Corn · Grape · Potato · Tomato": "سیب · مکئی · انگور · آلو · ٹماٹر",
+    "Your diagnosis will appear here": "آپ کی تشخیص یہاں نظر آئے گی",
+    "Weather service is not available right now. Please try again later.": "موسم کی سہولت اس وقت دستیاب نہیں ہے۔ براہِ کرم بعد میں دوبارہ کوشش کریں۔",
+    "Built for farmers in Pakistan & beyond": "پاکستان اور اس سے آگے کے کسانوں کے لیے بنایا گیا",
     "Upload Leaf Image": "پتے کی تصویر اپ لوڈ کریں",
     "Uploaded Leaf Image": "اپ لوڈ کردہ پتے کی تصویر",
     "🔍 Show Disease Severity Overlay": "🔍 بیماری کی شدت کا اوورلے دکھائیں",
@@ -275,128 +299,155 @@ def display_disease_name(raw_class: str, english_name: str) -> str:
 # =========================================================
 st.markdown("""
     <style>
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(14px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes slideIn {
-        from { opacity: 0; transform: translateX(-12px); }
-        to { opacity: 1; transform: translateX(0); }
-    }
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
 
-    .stApp { background: linear-gradient(180deg, #F6FBF6 0%, #FFFFFF 250px); }
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', sans-serif;
+    }
+    .stApp { background: #F4F8F3; }
+    .block-container { padding-top: 1.2rem; padding-bottom: 2.5rem; max-width: 1180px; }
+    header[data-testid="stHeader"] { background: transparent; }
+    #MainMenu, footer { visibility: hidden; }
 
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+    /* ---------- Hero ---------- */
     .hero {
-        background: linear-gradient(135deg, #2E7D32 0%, #43A047 100%);
-        padding: 2rem 2.2rem;
-        border-radius: 16px;
-        color: white;
-        margin-bottom: 1.6rem;
-        box-shadow: 0 8px 24px rgba(46,125,50,0.25);
-        animation: fadeIn 0.7s ease-out;
+        position: relative; overflow: hidden;
+        background: linear-gradient(120deg, #123B1E 0%, #1B5E20 55%, #2E7D32 100%);
+        border-radius: 24px; padding: 2.4rem 2.6rem 2rem; color: #fff;
+        box-shadow: 0 18px 40px rgba(27,94,32,.28); animation: fadeUp .6s ease-out;
     }
-    .hero-title {
-        font-size: 2.1rem;
-        font-weight: 800;
-        margin: 0;
-        color: white;
+    .hero::after {
+        content: ""; position: absolute; right: -70px; top: -90px;
+        width: 300px; height: 300px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,255,255,.20), rgba(255,255,255,0) 70%);
     }
-    .hero-subtitle {
-        font-size: 1.0rem;
-        opacity: 0.92;
-        margin-top: 0.3rem;
-        color: #EAF7EA;
+    .hero-eyebrow {
+        display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .14em;
+        text-transform: uppercase; color: #B9E4BC; margin-bottom: .55rem;
     }
-    .badge {
-        display: inline-block;
-        background: rgba(255,255,255,0.18);
-        padding: 3px 12px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        margin-right: 6px;
-        margin-top: 10px;
-        transition: background 0.2s ease-in-out, transform 0.2s ease-in-out;
+    .hero-title { font-size: 2.55rem; font-weight: 800; line-height: 1.12; margin: 0; color: #fff; }
+    .hero-subtitle { font-size: 1.05rem; color: #DCEFDC; margin: .7rem 0 0; max-width: 640px; line-height: 1.55; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.5rem; position: relative; z-index: 1; }
+    .hero-stat {
+        background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+        border-radius: 14px; padding: .65rem 1rem; min-width: 128px; backdrop-filter: blur(4px);
     }
-    .badge:hover {
-        background: rgba(255,255,255,0.32);
-        transform: translateY(-1px);
-    }
+    .hero-stat b { display: block; font-size: 1.25rem; line-height: 1.1; }
+    .hero-stat span { font-size: .78rem; color: #CDE8CE; }
 
-    div[data-testid="stMetricValue"] { font-size: 1.3rem; color: #2E7D32; }
+    /* ---------- Feature cards ---------- */
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.2rem 0 .4rem; }
+    .feature-card {
+        background: #fff; border: 1px solid #E2EEE1; border-radius: 18px; padding: 1.25rem 1.3rem;
+        box-shadow: 0 4px 16px rgba(27,94,32,.06); animation: fadeUp .6s ease-out;
+        transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(27,94,32,.13); }
+    .feature-icon {
+        width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center;
+        justify-content: center; font-size: 1.4rem; background: #E8F5E9; margin-bottom: .8rem;
+    }
+    .feature-card h4 { margin: 0 0 .35rem; font-size: 1.05rem; font-weight: 700; color: #17351D; }
+    .feature-card p { margin: 0; font-size: .92rem; line-height: 1.55; color: #5B6B5D; }
 
-    .result-card {
-        background: white;
-        border: 1px solid #E3EEE3;
-        border-radius: 14px;
-        padding: 1.1rem 1.3rem;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-        margin-bottom: 0.9rem;
-        transition: box-shadow 0.25s ease-in-out, transform 0.25s ease-in-out;
-        animation: fadeIn 0.5s ease-out;
+    /* ---------- Tabs as pills ---------- */
+    div[data-testid="stTabs"] div[data-baseweb="tab-list"] {
+        gap: .5rem; background: #E7F1E6; padding: .4rem; border-radius: 999px; margin: 1.1rem 0 .6rem;
     }
-    .result-card:hover {
-        box-shadow: 0 8px 20px rgba(46,125,50,0.14);
-        transform: translateY(-3px);
+    div[data-testid="stTabs"] button[data-baseweb="tab"] {
+        border-radius: 999px; padding: .55rem 1.15rem; font-weight: 700; color: #3C5A40;
     }
+    div[data-testid="stTabs"] button[aria-selected="true"] {
+        background: #1B5E20; color: #fff !important; box-shadow: 0 6px 14px rgba(27,94,32,.3);
+    }
+    div[data-testid="stTabs"] div[data-baseweb="tab-highlight"],
+    div[data-testid="stTabs"] div[data-baseweb="tab-border"] { display: none; }
 
-    /* Tabs: smoother switch + hover color */
-    div[data-testid="stTabs"] button {
-        transition: color 0.2s ease-in-out;
-        font-weight: 600;
+    /* ---------- Cards & empty state ---------- */
+    .result-card, .panel-card {
+        background: #fff; border: 1px solid #E2EEE1; border-radius: 18px;
+        padding: 1.25rem 1.4rem; box-shadow: 0 4px 16px rgba(27,94,32,.06);
+        margin-bottom: 1rem; animation: fadeUp .45s ease-out;
     }
-    div[data-testid="stTabs"] button:hover {
-        color: #2E7D32 !important;
+    .empty-state {
+        border: 2px dashed #BFD8BF; border-radius: 18px; background: #FBFEFB;
+        padding: 2.2rem 1.6rem; text-align: center; color: #5B6B5D;
     }
-    div[data-testid="stTabs"] > div > div[data-baseweb="tab-panel"] {
-        animation: fadeIn 0.4s ease-out;
-    }
+    .empty-state .big { font-size: 2.6rem; }
+    .empty-state h4 { color: #17351D; margin: .6rem 0 .3rem; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem; }
+    .step { background: #fff; border: 1px solid #E2EEE1; border-radius: 16px; padding: 1.1rem 1.2rem; }
+    .step b { color: #1B5E20; }
+    .step p { margin: .35rem 0 0; font-size: .9rem; color: #5B6B5D; line-height: 1.5; }
+    .crop-chips { margin-top: 1rem; text-align: center; color: #3C5A40; font-weight: 600; font-size: .92rem; }
 
-    /* File uploader glow on hover */
+    /* ---------- Inputs & buttons ---------- */
     div[data-testid="stFileUploaderDropzone"] {
-        transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        border: 2px dashed #9CC79E; border-radius: 18px; background: #FBFEFB; padding: 1.4rem;
     }
-    div[data-testid="stFileUploaderDropzone"]:hover {
-        border-color: #2E7D32 !important;
-        box-shadow: 0 0 0 3px rgba(46,125,50,0.1);
+    div[data-testid="stFileUploaderDropzone"]:hover { border-color: #1B5E20; background: #F1F8F1; }
+    .stButton button, .stDownloadButton button {
+        border-radius: 999px; font-weight: 700; padding: .55rem 1.3rem;
+        transition: transform .15s ease, box-shadow .15s ease;
     }
+    .stButton button:hover, .stDownloadButton button:hover {
+        transform: translateY(-1px); box-shadow: 0 8px 18px rgba(27,94,32,.2);
+    }
+    div[data-testid="stMetric"] {
+        background: #F6FAF6; border: 1px solid #E2EEE1; border-radius: 14px; padding: .8rem 1rem;
+    }
+    div[data-testid="stMetricValue"] { color: #1B5E20; font-weight: 800; }
+    div[data-testid="stChatMessage"] { border-radius: 16px; }
 
-    /* Buttons: lift + slight scale on hover */
-    .stButton button {
-        transition: all 0.2s ease-in-out;
-        border-radius: 8px;
+    /* ---------- Sidebar ---------- */
+    section[data-testid="stSidebar"] { background: #0F2E17; }
+    section[data-testid="stSidebar"] * { color: #E6F2E6; }
+    section[data-testid="stSidebar"] div[data-testid="stMetric"] {
+        background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.14);
     }
-    .stButton button:hover {
-        transform: translateY(-1px) scale(1.02);
-        box-shadow: 0 4px 12px rgba(46,125,50,0.18);
-    }
+    section[data-testid="stSidebar"] div[data-testid="stMetricValue"] { color: #A5D6A7; }
 
-    /* Sidebar items slide in */
-    section[data-testid="stSidebar"] .element-container {
-        animation: slideIn 0.4s ease-out;
-    }
+    .footer-note { text-align: center; color: #8AA08D; font-size: .82rem; margin-top: 2.4rem; }
 
-    /* Expander (Hugging Face second opinion) subtle entrance */
-    div[data-testid="stExpander"] {
-        animation: fadeIn 0.5s ease-out;
-        border-radius: 10px;
-    }
-
-    .footer-note {
-        text-align: center;
-        color: #9AA5A0;
-        font-size: 0.78rem;
-        margin-top: 2rem;
+    @media (max-width: 760px) {
+        .hero { padding: 1.7rem 1.4rem 1.4rem; border-radius: 18px; }
+        .hero-title { font-size: 1.85rem; }
+        .feature-grid, .steps { grid-template-columns: 1fr; }
+        .hero-stat { min-width: 44%; }
     }
     </style>
 """, unsafe_allow_html=True)
 
 st.markdown(f"""
 <div class="hero">
-    <p class="hero-title">{tr("🌱 AgriSmart AI Decision Support System")}</p>
-    <p class="hero-subtitle">{tr("Plant Pathology Diagnosis · Soil Chemistry Advisory · Regional Weather Insights")}</p>
-    <span class="badge">{tr("🎯 97.36% Validation Accuracy")}</span>
-    <span class="badge">{tr("🧬 ResNet50 Fine-Tuned")}</span>
-    <span class="badge">{tr("🌾 19 Disease Classes")}</span>
+    <span class="hero-eyebrow">🌱 AgriSmart AI</span>
+    <p class="hero-title">{tr("Smart farming, made simple")}</p>
+    <p class="hero-subtitle">{tr("Diagnose leaf disease, plan soil nutrition, and check spray weather — in English or Urdu.")}</p>
+    <div class="hero-stats">
+        <div class="hero-stat"><b>19</b><span>{tr("Disease classes")}</span></div>
+        <div class="hero-stat"><b>5</b><span>{tr("Crops supported")}</span></div>
+        <div class="hero-stat"><b>EN / اردو</b><span>{tr("Languages")}</span></div>
+        <div class="hero-stat"><b>PDF + 🔊</b><span>{tr("PDF + audio reports")}</span></div>
+    </div>
+</div>
+<div class="feature-grid">
+    <div class="feature-card">
+        <div class="feature-icon">🍃</div>
+        <h4>{tr("Leaf diagnosis")}</h4>
+        <p>{tr("Upload a leaf photo and get the disease, confidence, severity and treatment plan in seconds.")}</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🧪</div>
+        <h4>{tr("Soil & fertilizer")}</h4>
+        <p>{tr("Turn soil test values into a nutrient advisory and exact Urea, DAP and Potash quantities.")}</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon">🌤️</div>
+        <h4>{tr("Weather & spray window")}</h4>
+        <p>{tr("Live weather, spray safety index, and what to sow in the current season.")}</p>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -807,10 +858,13 @@ if "history" not in st.session_state:
 # SIDEBAR
 # =========================================================
 with st.sidebar:
+    st.markdown("## 🌱 AgriSmart AI")
+    st.caption(tr("Built for farmers in Pakistan & beyond"))
+    st.markdown("---")
     st.header(tr("📊 Session Summary"))
     st.metric(tr("Diagnoses Run"), len(st.session_state.history))
     if disease_model is not None:
-        num_classes = len(class_indices) if class_indices else "38"
+        num_classes = len(class_indices) if class_indices else "19"
         st.success(f"{tr('Model loaded')} 🎯 ({num_classes} {tr('classes')})")
     else:
         st.error(tr("Model failed to load"))
@@ -1017,15 +1071,20 @@ with tab1:
                     else:
                         st.caption(tr("Hugging Face returned an unexpected response. The primary ResNet50 prediction remains active."))
                 else:
-                    st.warning(tr("HF_API_TOKEN is missing. Add a Hugging Face token with Inference Providers permission to `.streamlit/secrets.toml`."))
+                    # Second-opinion check is optional; stay silent for public users
+                    # when no Hugging Face token is configured.
+                    pass
 
-                # Save to session history
-                st.session_state.history.append({
-                    "time": datetime.now().strftime("%H:%M:%S"),
-                    "disease": clean_name,
-                    "raw_class": raw_class,
-                    "confidence": confidence
-                })
+                # Save to session history (once per uploaded file, not per rerun)
+                history_key = f"{uploaded_file.name}:{uploaded_file.size}:{raw_class}"
+                if st.session_state.get("last_history_key") != history_key:
+                    st.session_state.last_history_key = history_key
+                    st.session_state.history.append({
+                        "time": datetime.now().strftime("%H:%M:%S"),
+                        "disease": clean_name,
+                        "raw_class": raw_class,
+                        "confidence": confidence
+                    })
 
                 # Downloadable report
                 report_text = (
@@ -1061,7 +1120,24 @@ with tab1:
                         key="download_diagnosis_report_pdf"
                     )
         else:
-            st.info(tr("Upload a leaf image on the left to see diagnostic results here."))
+            st.markdown(f"""
+            <div class="empty-state">
+                <div class="big">🍃</div>
+                <h4>{tr("Your diagnosis will appear here")}</h4>
+                <p>{tr("Upload a leaf image on the left to see diagnostic results here.")}</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+    if uploaded_file is None:
+        st.markdown(f"#### {tr('How it works')}")
+        st.markdown(f"""
+        <div class="steps">
+            <div class="step"><b>{tr("1 · Upload")}</b><p>{tr("Take a clear, close-up photo of the affected leaf.")}</p></div>
+            <div class="step"><b>{tr("2 · AI diagnosis")}</b><p>{tr("The ResNet50 model identifies the disease and its severity.")}</p></div>
+            <div class="step"><b>{tr("3 · Act")}</b><p>{tr("Follow the treatment plan, or download the PDF report.")}</p></div>
+        </div>
+        <p class="crop-chips">{tr("Supported crops")}: {tr("Apple · Corn · Grape · Potato · Tomato")}</p>
+        """, unsafe_allow_html=True)
 
     st.divider()
     st.subheader(tr("🤖 Agri Assistant"))
@@ -1218,7 +1294,7 @@ with tab3:
     if st.button(tr("Fetch Advisory")):
         api_key = st.secrets.get("OPENWEATHER_API_KEY", "")
         if not api_key:
-            st.error(tr("Weather API key not configured. Add OPENWEATHER_API_KEY in Streamlit secrets."))
+            st.info(tr("Weather service is not available right now. Please try again later."))
         else:
             url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric"
             try:
@@ -1315,3 +1391,8 @@ with tab3:
                     ))
             except requests.exceptions.RequestException:
                 st.error(tr("Network error while fetching weather data. Check your internet connection."))
+
+st.markdown(
+    f'<p class="footer-note">🌱 AgriSmart AI · {tr("Built for farmers in Pakistan & beyond")}</p>',
+    unsafe_allow_html=True,
+)
