@@ -1231,7 +1231,7 @@ with st.sidebar:
     if st.session_state.history:
         for entry in reversed(st.session_state.history[-5:]):
             history_name = display_disease_name(entry.get("raw_class", ""), entry["disease"])
-            st.caption(f"{entry['time']} — **{history_name}** ({entry['confidence']:.1f}%)")
+            st.caption(f"{entry['time']} — {history_name} ({entry['confidence']:.1f}%)")
     else:
         st.caption(tr("No diagnoses yet this session."))
 
