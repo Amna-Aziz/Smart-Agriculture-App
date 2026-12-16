@@ -77,6 +77,10 @@ URDU_UI = {
     "Preparing your treatment plan": "آپ کا علاج کا منصوبہ تیار کر رہا ہے",
     "Diagnosis ready": "تشخیص تیار ہے",
     "Upload a leaf and I will diagnose it for you": "پتہ اپ لوڈ کریں، میں آپ کے لیے تشخیص کروں گا",
+    "Top predictions": "سرفہرست پیش گوئیاں",
+    "What to do now": "اب کیا کریں",
+    "Crop": "فصل",
+    "This is an AI estimate. Confirm with a local agriculture expert before spraying.": "یہ اے آئی کا اندازہ ہے۔ اسپرے سے پہلے مقامی زرعی ماہر سے تصدیق کریں۔",
     "Upload Leaf Image": "پتے کی تصویر اپ لوڈ کریں",
     "Uploaded Leaf Image": "اپ لوڈ کردہ پتے کی تصویر",
     "🔍 Show Disease Severity Overlay": "🔍 بیماری کی شدت کا اوورلے دکھائیں",
@@ -567,6 +571,58 @@ st.markdown("""
     div[data-testid="stImage"] img:hover { transform: scale(1.02); box-shadow: 0 18px 36px rgba(27,94,32,.22); }
     .leaf-float { animation-timing-function: cubic-bezier(.45,0,.55,1); }
     div[data-testid="stChatMessage"] { animation: fadeUp .5s cubic-bezier(.22,1,.36,1) both; }
+
+    /* ---------- Result screen ---------- */
+    .result-banner {
+        border-radius: 20px; padding: 1.5rem 1.6rem; color: #fff; margin-bottom: 1rem;
+        display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
+        box-shadow: 0 18px 38px rgba(27,94,32,.25);
+        animation: resultIn .7s cubic-bezier(.22,1,.36,1) both;
+    }
+    .result-banner.healthy { background: linear-gradient(120deg,#1B5E20,#43A047); }
+    .result-banner.moderate { background: linear-gradient(120deg,#E65100,#FB8C00); box-shadow: 0 18px 38px rgba(230,81,0,.28); }
+    .result-banner.high { background: linear-gradient(120deg,#B71C1C,#E53935); box-shadow: 0 18px 38px rgba(183,28,28,.30); }
+    .result-banner .crop-chip {
+        display: inline-block; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.35);
+        padding: 3px 12px; border-radius: 999px; font-size: .8rem; font-weight: 700; margin-bottom: .5rem;
+    }
+    .result-banner h3 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.9rem); font-weight: 800; color: #fff; line-height: 1.2; }
+    .result-banner .sev { margin-top: .45rem; font-weight: 700; opacity: .95; }
+    .conf-ring {
+        margin-left: auto; width: 104px; height: 104px; border-radius: 50%; flex: 0 0 auto;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: conic-gradient(#fff var(--pct), rgba(255,255,255,.28) 0);
+        position: relative; animation: ringIn .9s cubic-bezier(.22,1,.36,1) both;
+    }
+    .conf-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%;
+                         background: rgba(0,0,0,.22); }
+    .conf-ring b, .conf-ring span { position: relative; z-index: 1; }
+    .conf-ring b { font-size: 1.35rem; line-height: 1; }
+    .conf-ring span { font-size: .68rem; opacity: .9; }
+    @keyframes ringIn { from { transform: scale(.7) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+    .top3-row { display: grid; grid-template-columns: 1fr auto; gap: .4rem .8rem; align-items: center;
+                padding: .55rem 0; border-bottom: 1px solid #EDF4ED; }
+    .top3-row:last-child { border-bottom: 0; }
+    .top3-bar { grid-column: 1 / -1; height: 9px; border-radius: 99px; background: #E7F1E6; overflow: hidden; }
+    .top3-bar > div { height: 100%; border-radius: 99px;
+                      background: linear-gradient(90deg,#2E7D32,#9CCC65);
+                      animation: barGrow 1s cubic-bezier(.22,1,.36,1) both; }
+    @keyframes barGrow { from { width: 0 !important; } }
+    .checklist { list-style: none; padding: 0; margin: .4rem 0 0; }
+    .checklist li {
+        background: #F6FAF6; border: 1px solid #E2EEE1; border-radius: 13px;
+        padding: .8rem 1rem .8rem 2.6rem; margin-bottom: .55rem; position: relative;
+        line-height: 1.55; animation: fadeUp .6s cubic-bezier(.22,1,.36,1) both;
+    }
+    .checklist li::before {
+        content: "✓"; position: absolute; left: .85rem; top: .72rem;
+        width: 22px; height: 22px; border-radius: 50%; background: #2E7D32; color: #fff;
+        display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 800;
+    }
+    @media (max-width: 560px) {
+        .result-banner { flex-direction: column; align-items: flex-start; }
+        .conf-ring { margin-left: 0; }
+    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -1249,18 +1305,41 @@ with tab1:
 
                 with agent_slot.container():
                     render_agent("done", height=300)
-                st.markdown('<div class="result-card">', unsafe_allow_html=True)
-                st.markdown(f"#### {tr('📊 Diagnostic Results')}")
-                m1, m2 = st.columns(2)
-                m1.metric(tr("Identified Condition"), display_name)
-                m2.metric(tr("Confidence"), f"{confidence:.2f}%")
-                st.progress(min(int(confidence), 100), text=f"{tr('Model Confidence')}: {confidence:.1f}%")
+                crop_name = raw_class.split("___")[0].replace("_", " ").replace("(maize)", "").strip()
+                banner_class = ("healthy" if "healthy" in raw_class.lower()
+                                else "high" if severity == "🔴 High Risk" else "moderate")
+                st.markdown(f"""
+                <div class="result-banner {banner_class}">
+                    <div>
+                        <span class="crop-chip">🌿 {tr("Crop")}: {crop_name}</span>
+                        <h3>{display_name}</h3>
+                        <div class="sev">{tr(severity)}</div>
+                    </div>
+                    <div class="conf-ring" style="--pct:{confidence:.0f}%">
+                        <b>{confidence:.0f}%</b><span>{tr("Confidence")}</span>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+                top_idx = np.argsort(preds[0])[::-1][:3]
+                top_rows = ""
+                for rank, idx in enumerate(top_idx, start=1):
+                    t_raw = labels_map.get(int(idx), f"Class_{idx}")
+                    t_name = display_disease_name(t_raw, t_raw.replace("___", " - ").replace("_", " "))
+                    t_pct = float(preds[0][idx]) * 100
+                    top_rows += (
+                        f'<div class="top3-row"><span>{"🥇" if rank == 1 else "🥈" if rank == 2 else "🥉"} {t_name}</span>'
+                        f'<b>{t_pct:.1f}%</b>'
+                        f'<div class="top3-bar"><div style="width:{t_pct:.1f}%"></div></div></div>'
+                    )
+                st.markdown(
+                    f'<div class="result-card"><h4 style="margin-top:0;">📊 {tr("Top predictions")}</h4>{top_rows}</div>',
+                    unsafe_allow_html=True,
+                )
                 if confidence < 60.0:
                     st.warning(tr(
                         "Low Confidence Detection: The uploaded leaf image may belong to an unsupported crop or symptoms are unclear. Please upload a clear, close-up photo of an affected leaf."
                     ))
-                st.markdown(f"**{tr('Severity')}:** {tr(severity)}")
-                st.markdown('</div>', unsafe_allow_html=True)
 
                 severity_breakdown = {
                     "✅ Healthy": (0, "Low", 10, "Routine", 10),
@@ -1292,11 +1371,23 @@ with tab1:
 
                 st.markdown('<div class="result-card">', unsafe_allow_html=True)
                 st.markdown(f"#### {tr('📋 Recommended Action Plan')}")
-                treatment = treatment_db.get(
-                    raw_class,
-                    "Monitor the crop closely and consult a local agricultural extension officer for targeted treatment guidance."
+                if ui_language == "اردو":
+                    treatment = URDU_TREATMENT_DB.get(
+                        raw_class, URDU_ASSISTANT_RESPONSES["disease"]
+                    )
+                else:
+                    treatment = treatment_db.get(
+                        raw_class,
+                        "Monitor the crop closely and consult a local agricultural extension officer for targeted treatment guidance."
+                    )
+                steps = [step.strip() for step in treatment.replace("۔", ".").split(".") if step.strip()]
+                checklist = "".join(f"<li>{step}.</li>" for step in steps)
+                st.markdown(
+                    f'<p style="font-weight:700;color:#1B5E20;margin-bottom:.2rem;">{tr("What to do now")}</p>'
+                    f'<ul class="checklist">{checklist}</ul>'
+                    f'<p style="color:#8AA08D;font-size:.85rem;margin-top:.7rem;">⚠️ {tr("This is an AI estimate. Confirm with a local agriculture expert before spraying.")}</p>',
+                    unsafe_allow_html=True,
                 )
-                st.info(treatment)
                 audio_key = f"{raw_class}|{confidence:.4f}|{treatment}"
                 if st.button(tr("🔊 Generate audio report"), key="generate_diagnosis_audio"):
                     audio_text = (
