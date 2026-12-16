@@ -593,6 +593,10 @@ with st.sidebar:
               steps.innerHTML = '<b>Computer par install:</b><br>1. Address bar ke right side <b>install icon</b> dekhen, ya Chrome menu <b>⋮</b> kholen<br>2. <b>Install AgriSmart</b> / <b>Save and share → Install page as app</b> chunein<br>3. Phone ke liye ye link phone par kholen aur wahan Install dabayen.';
             }
             steps.style.display = steps.style.display === 'block' ? 'none' : 'block';
+            const frame = window.frameElement;
+            if (frame) {
+              frame.style.height = (steps.style.display === 'block' ? 280 : 64) + 'px';
+            }
           });
         </script>
         """,
