@@ -185,6 +185,14 @@ st.markdown("""
     }
     section[data-testid="stSidebar"] .stButton button:hover { background: rgba(255,255,255,.22); }
 
+    .breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: .4rem 0 1rem; }
+    .breakdown-card { background: #F6FAF6; border: 1px solid #E2EEE1; border-radius: 14px; padding: .85rem 1rem; min-width: 0; }
+    .breakdown-card .label { font-size: .82rem; color: #5B6B5D; line-height: 1.3; overflow-wrap: break-word; }
+    .breakdown-card .value { font-size: 1.45rem; font-weight: 800; color: #1B5E20; line-height: 1.2; overflow-wrap: break-word; }
+    .breakdown-bar { height: 8px; border-radius: 999px; background: #E2EEE1; margin-top: .55rem; overflow: hidden; }
+    .breakdown-bar div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #66BB6A, #1B5E20); }
+    .breakdown-pct { font-size: .8rem; color: #5B6B5D; margin-top: .3rem; }
+    @media (max-width: 640px) { .breakdown-grid { grid-template-columns: 1fr; } }
     .footer-note { text-align: center; color: #8AA08D; font-size: .82rem; margin-top: 2.4rem; }
 
     /* ---------- 3D & motion layer ---------- */
@@ -655,22 +663,28 @@ with tab1:
 
                 st.markdown(f"#### {tr('Visual Breakdown')}")
                 st.caption(tr("Severity-based estimate"))
-                breakdown_columns = st.columns(3)
-                breakdown_columns[0].metric(
-                    tr("Estimated Affected Area (%)"),
-                    f"~{affected_area}%"
-                )
-                breakdown_columns[0].progress(affected_area, text=f"{affected_area}%")
-                breakdown_columns[1].metric(
-                    tr("Spread Risk Level"),
-                    tr(spread_label)
-                )
-                breakdown_columns[1].progress(spread_score, text=f"{spread_score}%")
-                breakdown_columns[2].metric(
-                    tr("Urgency of Treatment"),
-                    tr(urgency_label)
-                )
-                breakdown_columns[2].progress(urgency_score, text=f"{urgency_score}%")
+                st.markdown(f"""
+                <div class="breakdown-grid">
+                    <div class="breakdown-card">
+                        <div class="label">{tr("Estimated Affected Area (%)")}</div>
+                        <div class="value">~{affected_area}%</div>
+                        <div class="breakdown-bar"><div style="width:{affected_area}%"></div></div>
+                        <div class="breakdown-pct">{affected_area}%</div>
+                    </div>
+                    <div class="breakdown-card">
+                        <div class="label">{tr("Spread Risk Level")}</div>
+                        <div class="value">{tr(spread_label)}</div>
+                        <div class="breakdown-bar"><div style="width:{spread_score}%"></div></div>
+                        <div class="breakdown-pct">{spread_score}%</div>
+                    </div>
+                    <div class="breakdown-card">
+                        <div class="label">{tr("Urgency of Treatment")}</div>
+                        <div class="value">{tr(urgency_label)}</div>
+                        <div class="breakdown-bar"><div style="width:{urgency_score}%"></div></div>
+                        <div class="breakdown-pct">{urgency_score}%</div>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
                 st.markdown(f"#### {tr('📋 Recommended Action Plan')}")
                 if agreement == "different":
                     st.warning(tr(
@@ -752,15 +766,14 @@ with tab1:
                     treatment=treatment,
                     generated_at=report_generated_at,
                 )
-                report_col_text, report_col_pdf = st.columns(2)
-                with report_col_text:
+                if True:
                     st.download_button(
                         tr("⬇️️ Download Diagnosis Report (.txt)"),
                         data=report_text,
                         file_name=f"diagnosis_report_{report_generated_at.strftime('%Y%m%d_%H%M%S')}.txt",
                         mime="text/plain"
                     )
-                with report_col_pdf:
+                if True:
                     st.download_button(
                         tr("⬇️ Download PDF Diagnosis Report"),
                         data=report_pdf,
