@@ -1,5 +1,7 @@
 # 🌱 AgriSmart AI — Smart Agriculture App
 
+
+[![CI](https://github.com/Amna-Aziz/Smart-Agriculture-App/actions/workflows/ci.yml/badge.svg)](https://github.com/Amna-Aziz/Smart-Agriculture-App/actions/workflows/ci.yml)
 An AI-powered decision support system for farmers, built with **Streamlit** and a fine-tuned **ResNet50** model. Upload a photo of a plant leaf to identify disease, get a treatment plan in **English or Urdu**, check soil nutrient advice, and see live weather guidance for sowing and spraying.
 
 🚀 **Live demo:** [agrismart-ai-amna.streamlit.app](https://agrismart-ai-amna.streamlit.app/)
@@ -108,3 +110,15 @@ This app is a decision-support tool, not a replacement for professional agricult
 ## 👩‍💻 Author
 
 **Amina Aziz** — [github.com/Amna-Aziz](https://github.com/Amna-Aziz)
+
+## 🧪 Development & Testing
+
+Pure calculation logic (severity badges, spray-weather status, soil advisories and the NPK fertilizer calculator) lives in `agrismart_logic.py`, free of Streamlit/TensorFlow imports so it can be tested quickly.
+
+```bash
+pip install pytest ruff
+ruff check agrismart_logic.py tests/
+pytest -q
+```
+
+GitHub Actions runs the same checks on every push to `main` and on pull requests.

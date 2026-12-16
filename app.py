@@ -15,6 +15,14 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from agrismart_logic import (
+    fertilizer_requirements,
+    full_bags_needed,
+    get_severity,
+    get_spray_weather_status,
+    soil_advisories,
+)
+
 # =========================================================
 # PAGE CONFIG
 # =========================================================
@@ -739,15 +747,6 @@ def query_huggingface_second_opinion(image_bytes, hf_token, model_id):
     except requests.exceptions.RequestException as exc:
         return None, f"Network error: {exc}"
 
-def get_severity(disease_name: str) -> str:
-    """Simple heuristic to badge the severity of a detected condition."""
-    if "healthy" in disease_name.lower():
-        return "✅ Healthy"
-    if "mosaic_virus" in disease_name.lower() or "late_blight" in disease_name.lower() or "esca" in disease_name.lower():
-        return "🔴 High Risk"
-    return "🟠 Moderate Risk"
-
-
 def get_agri_assistant_response(question: str) -> str:
     query = re.sub(r"[^\w]+", " ", question.lower(), flags=re.UNICODE).strip()
     disease_aliases = {
@@ -936,14 +935,6 @@ def get_weather_sowing_advice(
         moisture_note = "نمی معتدل ہے؛ مٹی میں یکساں نمی رکھیں اور ضرورت سے زیادہ پانی نہ دیں۔" if is_urdu else "Humidity is moderate; maintain even soil moisture and avoid overwatering."
 
     return season, season_period, major_crops, winter_vegetables, moisture_note
-
-
-def get_spray_weather_status(temp: float, humidity: int, rain_mm: float) -> str:
-    if rain_mm > 0 or humidity >= 85 or temp >= 35:
-        return "high_risk"
-    if rain_mm == 0 and 40 <= humidity <= 75 and 10 <= temp <= 30:
-        return "favorable"
-    return "marginal"
 
 
 def build_diagnosis_pdf(
@@ -1573,21 +1564,7 @@ with tab2:
     if st.button(tr("Compute Soil Nutrient Advisory"), type="primary"):
         st.markdown(tr("### 🧪 Soil Health Assessment"))
 
-        advisories = []
-        if n_val < 100:
-            advisories.append(tr("• **Nitrogen Deficiency:** Apply Urea (46% N) at the recommended dosage to boost vegetative growth."))
-        elif n_val > 200:
-            advisories.append(tr("• **Excess Nitrogen:** Reduce nitrogenous fertilizer to avoid root burn and excessive leaf growth."))
-
-        if p_val < 30:
-            advisories.append(tr("• **Phosphorus Deficiency:** Apply Single Super Phosphate (SSP) to support root development."))
-        if k_val < 150:
-            advisories.append(tr("• **Potassium Deficiency:** Apply Muriate of Potash (MOP) to improve disease resistance."))
-
-        if ph_val < 6.0:
-            advisories.append(tr("• **Acidic Soil:** Apply agricultural limestone to raise the pH."))
-        elif ph_val > 7.5:
-            advisories.append(tr("• **Alkaline Soil:** Apply elemental sulfur or gypsum to lower the pH."))
+        advisories = [tr(item) for item in soil_advisories(n_val, p_val, k_val, ph_val)]
 
         if not advisories:
             st.success(tr("✅ Soil chemical composition is optimal for general crop cultivation."))
@@ -1644,11 +1621,10 @@ with tab2:
         key="fertilizer_k_rate"
     )
 
-    area_acres = field_area if area_unit == "Acres" else field_area / 160
-    required_dap = (p_rate * area_acres) / 0.46
-    nitrogen_from_dap = required_dap * 0.18
-    required_urea = max(0.0, (n_rate * area_acres - nitrogen_from_dap) / 0.46)
-    required_mop = (k_rate * area_acres) / 0.60
+    fertilizer = fertilizer_requirements(n_rate, p_rate, k_rate, field_area, area_unit)
+    required_urea = fertilizer["urea_kg"]
+    required_dap = fertilizer["dap_kg"]
+    required_mop = fertilizer["mop_kg"]
 
     st.markdown(tr("#### Estimated Fertilizer Requirement"))
     fertilizer_columns = st.columns(3)
@@ -1658,7 +1634,7 @@ with tab2:
         (tr("Potash (MOP)"), required_mop),
     ]
     for column, (fertilizer_name, quantity_kg) in zip(fertilizer_columns, fertilizer_results):
-        full_bags = int(np.ceil(quantity_kg / 50)) if quantity_kg > 0 else 0
+        full_bags = full_bags_needed(quantity_kg)
         bag_coverage = quantity_kg / (full_bags * 50) if full_bags else 0.0
         column.metric(
             fertilizer_name,
