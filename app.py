@@ -15,8 +15,10 @@ from agrismart_logic import (
     full_bags_needed,
     get_severity,
     get_spray_weather_status,
+    image_quality,
     model_agreement,
     soil_advisories,
+    whatsapp_share_url,
 )
 from assistant import get_agri_assistant_response
 from data import URDU_ASSISTANT_RESPONSES, URDU_DISEASE_NAMES, URDU_TREATMENT_DB, treatment_db
@@ -526,10 +528,25 @@ with tab1:
             key="selected_crop",
             help=tr("Choosing the crop stops the model from confusing one crop with another."),
         )
+        with st.expander(tr("📸 How to take a good leaf photo")):
+            st.markdown(tr(
+                "- One leaf, close-up, filling most of the frame\n"
+                "- Daylight, no harsh shadow or flash glare\n"
+                "- Plain background if possible (soil, hand or paper)\n"
+                "- Include both healthy and damaged parts of the leaf\n"
+                "- Avoid blurry or very dark photos"
+            ))
         uploaded_file = st.file_uploader(tr("Upload Leaf Image"), type=["jpg", "jpeg", "png"])
         if uploaded_file is not None:
             img = Image.open(uploaded_file)
             st.image(img, caption=tr("Uploaded Leaf Image"), use_container_width=True)
+            quality = image_quality(np.asarray(img.convert("L").resize((160, 160))))
+            if quality["blurry"]:
+                st.warning(tr("⚠️ This photo looks blurry. A sharper close-up will give a more reliable result."))
+            if quality["too_dark"]:
+                st.warning(tr("⚠️ This photo is quite dark. Try again in daylight for a better result."))
+            elif quality["too_bright"]:
+                st.warning(tr("⚠️ This photo is very bright. Avoid direct glare on the leaf."))
             if st.checkbox(tr("🔍 Show Disease Severity Overlay"), key="show_disease_severity_overlay"):
                 overlay_image, spots_highlighted = create_disease_severity_overlay(img)
                 st.image(
@@ -781,6 +798,23 @@ with tab1:
                         mime="application/pdf",
                         key="download_diagnosis_report_pdf"
                     )
+                st.link_button(
+                    tr("💬 Share report on WhatsApp"),
+                    whatsapp_share_url(report_text),
+                    use_container_width=True,
+                )
+                st.markdown(f"**{tr('Was this diagnosis correct?')}**")
+                feedback_key = f"feedback:{uploaded_file.name}:{raw_class}"
+                if st.session_state.get(feedback_key):
+                    st.success(tr("Thank you! Your feedback helps improve AgriSmart AI."))
+                else:
+                    fb_col1, fb_col2 = st.columns(2)
+                    if fb_col1.button(tr("👍 Yes, correct"), key="feedback_yes", use_container_width=True):
+                        st.session_state[feedback_key] = "correct"
+                        st.rerun()
+                    if fb_col2.button(tr("👎 No, wrong"), key="feedback_no", use_container_width=True):
+                        st.session_state[feedback_key] = "wrong"
+                        st.rerun()
         else:
             render_agent("idle", height=330, tr=tr)
             st.markdown(f"""

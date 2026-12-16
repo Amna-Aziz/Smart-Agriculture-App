@@ -110,3 +110,55 @@ class TestModelAgreement:
         from agrismart_logic import model_agreement
 
         assert model_agreement("Corn_(maize)___Common_rust_", "Healthy Blueberry Plant") == "different"
+
+
+class TestImageQuality:
+    def test_sharp_bright_image(self):
+        from agrismart_logic import image_quality
+
+        pixels = [[(x * 37 + y * 91) % 256 for x in range(20)] for y in range(20)]
+        result = image_quality(pixels)
+        assert not result["blurry"]
+
+    def test_flat_image_is_blurry_and_dark(self):
+        from agrismart_logic import image_quality
+
+        result = image_quality([[30] * 10 for _ in range(10)])
+        assert result["blurry"] and result["too_dark"]
+
+
+class TestSprayMix:
+    def test_totals(self):
+        from agrismart_logic import spray_mix
+
+        result = spray_mix(2.0, 100, 2.5, tank_litres=16)
+        assert result["total_water_litres"] == 250
+        assert result["total_product"] == 500
+        assert result["product_per_tank"] == 32
+        assert result["tanks"] == 16
+
+    def test_invalid(self):
+        from agrismart_logic import spray_mix
+
+        with pytest.raises(ValueError):
+            spray_mix(2.0, 100, 1, tank_litres=0)
+
+
+class TestWeatherAlerts:
+    def test_fungal_and_rain(self):
+        from agrismart_logic import weather_alerts
+
+        alerts = weather_alerts(22, 90, 8, wind_kmh=30)
+        assert "fungal_risk" in alerts and "rain_expected" in alerts and "wind_no_spray" in alerts
+
+    def test_good_window(self):
+        from agrismart_logic import weather_alerts
+
+        assert weather_alerts(25, 60, 0, wind_kmh=5) == ["good_spray_window"]
+
+
+def test_whatsapp_url():
+    from agrismart_logic import whatsapp_share_url
+
+    url = whatsapp_share_url("Diagnosis: Grape Black Rot (81.7%)")
+    assert url.startswith("https://wa.me/?text=Diagnosis%3A")

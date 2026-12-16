@@ -138,3 +138,77 @@ def model_agreement(primary_class: str, second_opinion_label: str) -> str:
     if primary_crop and primary_crop in label:
         return "same_crop"
     return "different"
+
+
+def image_quality(gray_pixels) -> dict:
+    """Assess a grayscale image (2D sequence of 0-255 values).
+
+    Returns brightness (0-255 mean) and a blur score (variance of the
+    Laplacian; low values mean a blurry photo) plus simple verdicts.
+    """
+    rows = [list(map(float, row)) for row in gray_pixels]
+    height = len(rows)
+    width = len(rows[0]) if height else 0
+    if height < 3 or width < 3:
+        return {"brightness": 0.0, "blur_score": 0.0, "too_dark": True, "too_bright": False, "blurry": True}
+    brightness = sum(sum(row) for row in rows) / (height * width)
+    laplacians = []
+    for y in range(1, height - 1):
+        for x in range(1, width - 1):
+            laplacians.append(
+                rows[y - 1][x] + rows[y + 1][x] + rows[y][x - 1] + rows[y][x + 1] - 4 * rows[y][x]
+            )
+    mean = sum(laplacians) / len(laplacians)
+    blur_score = sum((value - mean) ** 2 for value in laplacians) / len(laplacians)
+    return {
+        "brightness": brightness,
+        "blur_score": blur_score,
+        "too_dark": brightness < 60,
+        "too_bright": brightness > 220,
+        "blurry": blur_score < 80,
+    }
+
+
+def spray_mix(dose_per_litre: float, water_litres_per_acre: float, area_acres: float,
+              tank_litres: float = 16.0) -> dict:
+    """Chemical and water needed for a spray job.
+
+    dose_per_litre is ml (or g) of product per litre of water, as written
+    on the product label.
+    """
+    if min(dose_per_litre, water_litres_per_acre, area_acres, tank_litres) < 0:
+        raise ValueError("Spray inputs must not be negative")
+    if tank_litres == 0:
+        raise ValueError("Tank size must be greater than zero")
+    total_water = water_litres_per_acre * area_acres
+    total_product = dose_per_litre * total_water
+    tanks = math.ceil(total_water / tank_litres) if total_water > 0 else 0
+    return {
+        "total_water_litres": total_water,
+        "total_product": total_product,
+        "product_per_tank": dose_per_litre * tank_litres,
+        "tanks": tanks,
+    }
+
+
+def weather_alerts(temp: float, humidity: int, rain_mm: float, wind_kmh: float = 0.0) -> list[str]:
+    """Farmer-facing alert keys from current/forecast weather."""
+    alerts = []
+    if rain_mm >= 5:
+        alerts.append("rain_expected")
+    if humidity >= 85 and 15 <= temp <= 28:
+        alerts.append("fungal_risk")
+    if temp >= 38:
+        alerts.append("heat_stress")
+    if wind_kmh >= 25:
+        alerts.append("wind_no_spray")
+    if rain_mm == 0 and wind_kmh < 15 and temp < 35:
+        alerts.append("good_spray_window")
+    return alerts
+
+
+def whatsapp_share_url(text: str) -> str:
+    """WhatsApp share link for a diagnosis report."""
+    from urllib.parse import quote
+
+    return "https://wa.me/?text=" + quote(text)
