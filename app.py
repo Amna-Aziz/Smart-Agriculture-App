@@ -1348,7 +1348,6 @@ with tab1:
                 }
                 affected_area, spread_label, spread_score, urgency_label, urgency_score = severity_breakdown[severity]
 
-                st.markdown('<div class="result-card">', unsafe_allow_html=True)
                 st.markdown(f"#### {tr('Visual Breakdown')}")
                 st.caption(tr("Severity-based estimate"))
                 breakdown_columns = st.columns(3)
@@ -1367,9 +1366,6 @@ with tab1:
                     tr(urgency_label)
                 )
                 breakdown_columns[2].progress(urgency_score, text=f"{urgency_score}%")
-                st.markdown('</div>', unsafe_allow_html=True)
-
-                st.markdown('<div class="result-card">', unsafe_allow_html=True)
                 st.markdown(f"#### {tr('📋 Recommended Action Plan')}")
                 if ui_language == "اردو":
                     treatment = URDU_TREATMENT_DB.get(
@@ -1408,8 +1404,6 @@ with tab1:
                 saved_audio = st.session_state.get("diagnosis_audio", {})
                 if saved_audio.get("key") == audio_key and saved_audio.get("data"):
                     st.audio(saved_audio["data"], format="audio/mpeg")
-                st.markdown('</div>', unsafe_allow_html=True)
-
                 # --- reaction animation (moved here, after raw_class exists) ---
                 if "healthy" in raw_class.lower():
                     st.balloons()
@@ -1420,8 +1414,6 @@ with tab1:
 
                           
                 # ---- Optional: Hugging Face second opinion (cross-check) ----
-                st.markdown("---")
-                st.markdown(tr("#### 🤖 Ensemble Intelligence (Automated HF API Cross-Check)"))
 
                 try:
                     hf_token = st.secrets.get("HF_API_TOKEN", "")
@@ -1433,6 +1425,8 @@ with tab1:
                     hf_model_id = DEFAULT_HF_MODEL_ID
 
                 if hf_token:
+                    st.markdown("---")
+                    st.markdown(tr("#### 🤖 Ensemble Intelligence (Automated HF API Cross-Check)"))
                     uploaded_file.seek(0)
                     img_bytes = uploaded_file.read()
 
@@ -1482,6 +1476,7 @@ with tab1:
                         "raw_class": raw_class,
                         "confidence": confidence
                     })
+                    st.rerun()
 
                 # Downloadable report
                 report_text = (
