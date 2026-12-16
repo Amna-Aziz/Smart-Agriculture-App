@@ -115,7 +115,7 @@ def load_specialized_model(crop: str):
     import onnxruntime as ort
 
     config = SPECIALIZED_CROPS[crop]
-    cache_path = os.path.join(tempfile.gettempdir(), f"agrismart_{crop.lower()}.onnx")
+    cache_path = os.path.join(tempfile.gettempdir(), f"agrismart_{crop.lower()}_v2.onnx")
     if not os.path.exists(cache_path):
         response = requests.get(config["url"], timeout=180)
         response.raise_for_status()
