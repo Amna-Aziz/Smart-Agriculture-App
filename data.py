@@ -141,3 +141,26 @@ EXTRA_LIBRARY = {
     "Sugarcane - Mosaic": ("Sugarcane", "Light/dark green mosaic pattern on young leaves, stunted growth.", "Remove infected plants, use disease-free setts, control aphids per local advice.", "Clean planting material, resistant varieties."),
     "Sugarcane - Rust": ("Sugarcane", "Orange-brown pustules on leaf underside, yellowing and drying of leaves.", "Approved fungicide per label if severe; resistant varieties next season.", "Balanced fertilizer, resistant varieties, sanitation."),
 }
+
+
+URDU_SYMPTOMS = {
+    "Apple___Apple_scab": "پتوں پر زیتونی سبز مخملی دھبے جو کالے اور سخت ہو جاتے ہیں؛ پھل پر کھردرے دھبے۔",
+    "Apple___Black_rot": "پتوں پر جامنی دھبے، پھل پر کالے گلنے والے حلقے اور شاخوں پر زخم۔",
+    "Apple___Cedar_apple_rust": "پتے کی اوپر والی سطح پر چمکدار پیلے نارنجی دھبے۔",
+    "Apple___healthy": "صاف سبز پتے، کوئی دھبہ یا زردی نہیں۔",
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": "پتے کی رگوں کے ساتھ لمبے سرمئی بھورے دھبے۔",
+    "Corn_(maize)___Common_rust_": "پتے کے دونوں طرف چھوٹے سرخی مائل بھورے پاؤڈر جیسے دانے۔",
+    "Corn_(maize)___Northern_Leaf_Blight": "پتے پر لمبے سگار جیسے سرمئی سبز دھبے۔",
+    "Corn_(maize)___healthy": "یکساں سبز پتے، کوئی دھبہ نہیں۔",
+    "Grape___Black_rot": "گہرے کناروں والے گول دھبے؛ انگور سکڑ کر کالے ہو جاتے ہیں۔",
+    "Grape___Esca_(Black_Measles)": "رگوں کے درمیان پیلی/سرخ دھاریاں؛ دانوں پر کالے دھبے۔",
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": "بھورے کونے دار دھبے جو مل کر بڑے خراب حصے بناتے ہیں۔",
+    "Grape___healthy": "سبز پتے اور صاف بیل۔",
+    "Potato___Early_blight": "پرانے پتوں پر گہرے دھبے جن میں گول حلقے ہوں، اردگرد زردی۔",
+    "Potato___Late_blight": "پانی جیسے گہرے دھبے، نیچے سفید پھپھوندی؛ بہت تیزی سے پھیلتی ہے۔",
+    "Tomato___Bacterial_spot": "پتوں اور پھل پر چھوٹے گہرے چکنے دھبے، اردگرد پیلا حلقہ۔",
+    "Tomato___Late_blight": "بڑے گہرے پانی جیسے دھبے، پتے کے نیچے سفید پھپھوندی۔",
+    "Tomato___Septoria_leaf_spot": "نچلے پتوں پر بہت سے چھوٹے گول دھبے، سرمئی مرکز۔",
+    "Tomato___Target_Spot": "حلقوں والے بھورے دھبے پتوں اور پھل پر۔",
+    "Tomato___Tomato_mosaic_virus": "ہلکے/گہرے سبز کا موزیک نمونہ، پتے مڑنا اور بڑھوتری رکنا۔",
+}

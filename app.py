@@ -30,6 +30,7 @@ from data import (
     SPECIALIZED_TREATMENT,
     URDU_ASSISTANT_RESPONSES,
     URDU_DISEASE_NAMES,
+    URDU_SYMPTOMS,
     URDU_TREATMENT_DB,
     treatment_db,
 )
@@ -989,8 +990,31 @@ with tab1:
             <div class="step"><b>{tr("2 · AI diagnosis")}</b><p>{tr("The ResNet50 model identifies the disease and its severity.")}</p></div>
             <div class="step"><b>{tr("3 · Act")}</b><p>{tr("Follow the treatment plan, or download the PDF report.")}</p></div>
         </div>
-        <p class="crop-chips">{tr("Supported crops")}: {tr("Apple · Corn · Grape · Potato · Tomato")}</p>
+        <p class="crop-chips">{tr("Supported crops")}: {tr("Apple · Corn · Grape · Potato · Tomato · Wheat · Rice")}</p>
         """, unsafe_allow_html=True)
+
+    with st.expander(tr("📂 Batch diagnosis (multiple leaves)")):
+        batch_files = st.file_uploader(
+            tr("Upload several leaf images"), type=["jpg", "jpeg", "png"],
+            accept_multiple_files=True, key="batch_upload",
+        )
+        if batch_files and disease_model is not None:
+            for batch_file in batch_files[:10]:
+                batch_img = Image.open(batch_file).convert("RGB")
+                batch_array = preprocess_input(
+                    np.array(batch_img.resize((224, 224))).astype("float32")
+                )[None]
+                batch_preds = disease_model.predict(batch_array, verbose=0)[0]
+                batch_idx = int(np.argmax(batch_preds))
+                batch_labels = {v: k for k, v in class_indices.items()}
+                batch_raw = batch_labels.get(batch_idx, f"Class_{batch_idx}")
+                batch_name = display_disease_name(
+                    batch_raw, batch_raw.replace("___", " - ").replace("_", " ")
+                )
+                st.markdown(
+                    f"- **{batch_file.name}** → {batch_name} "
+                    f"({min(float(batch_preds[batch_idx]) * 100, 99.9):.1f}%)"
+                )
 
     st.divider()
     st.subheader(tr("🤖 Agri Assistant"))
@@ -1268,7 +1292,8 @@ with tab4:
             continue
         with st.expander(f"🌿 {disease_name}"):
             st.markdown(f"**{tr('Crop')}:** {tr(crop_name)}")
-            st.markdown(f"**{tr('Symptoms')}:** {symptoms}")
+            shown_symptoms = URDU_SYMPTOMS.get(raw_name, symptoms) if ui_language == "اردو" else symptoms
+            st.markdown(f"**{tr('Symptoms')}:** {shown_symptoms}")
             treatment_text = URDU_TREATMENT_DB.get(raw_name) if ui_language == "اردو" else treatment_db.get(raw_name)
             st.markdown(f"**{tr('Treatment')}:** {treatment_text}")
             st.markdown(f"**{tr('Prevention')}:** {prevention}")
