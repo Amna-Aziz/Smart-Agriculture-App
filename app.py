@@ -206,6 +206,21 @@ st.markdown("""
         background: rgba(255,255,255,.12); color: #FFFFFF; border: 1px solid rgba(255,255,255,.4);
     }
     section[data-testid="stSidebar"] .stButton button:hover { background: rgba(255,255,255,.22); }
+    section[data-testid="stSidebar"] .stDownloadButton button,
+    section[data-testid="stSidebar"] .stLinkButton a {
+        background: #FFFFFF !important; color: #14532D !important;
+        border: 2px solid #66BB6A !important; font-weight: 800 !important;
+        opacity: 1 !important; min-height: 48px;
+    }
+    section[data-testid="stSidebar"] .stDownloadButton button *,
+    section[data-testid="stSidebar"] .stLinkButton a * { color: #14532D !important; opacity: 1 !important; }
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] button {
+        background: #E8F5E9 !important; color: #14532D !important;
+        border: 2px solid #66BB6A !important; font-weight: 800 !important; opacity: 1 !important;
+    }
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] button * { color: #14532D !important; }
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] small,
+    section[data-testid="stSidebar"] [data-testid="stFileUploader"] span { color: #374151 !important; opacity: 1 !important; }
 
     .breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: .4rem 0 1rem; }
     .breakdown-card { background: #F6FAF6; border: 1px solid #E2EEE1; border-radius: 14px; padding: .85rem 1rem; min-width: 0; }
