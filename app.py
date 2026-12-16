@@ -35,6 +35,7 @@ from data import (
     treatment_db,
 )
 from feedback import save_feedback
+from mandi import fetch_mandi_prices
 from models import load_disease_model, second_opinion_prediction, specialized_prediction
 from report import build_diagnosis_pdf, create_disease_severity_overlay
 from translations import URDU_UI, URDU_WEATHER_CONDITIONS
@@ -587,11 +588,12 @@ with st.sidebar:
 # =========================================================
 # NAVIGATION TABS
 # =========================================================
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     tr("🍃 Leaf Disease Diagnosis"),
     tr("🧪 Soil Advisory"),
     tr("🌤️ Weather Engine"),
-    tr("📚 Disease Library")
+    tr("📚 Disease Library"),
+    tr("💰 Mandi Prices & Alerts")
 ])
 
 # ---------------------------------------------------------
@@ -1039,6 +1041,45 @@ with tab1:
             content = tr(message["content"]) if message["role"] == "assistant" else message["content"]
             st.markdown(content)
 
+    import streamlit.components.v1 as _components
+
+    _components.html(
+        """
+        <button id="voiceBtn" style="width:100%;padding:12px;border:none;border-radius:14px;
+          background:linear-gradient(120deg,#2E7D32,#66BB6A);color:#fff;font-weight:800;
+          font-size:15px;cursor:pointer;box-shadow:0 10px 22px rgba(46,125,50,.35)">
+          🎤 اردو میں بول کر پوچھیں (Ask by voice)
+        </button>
+        <script>
+          document.getElementById('voiceBtn').addEventListener('click', () => {
+            const SR = window.parent.SpeechRecognition || window.parent.webkitSpeechRecognition
+                       || window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) { alert('Voice input is not supported in this browser. Please use Chrome.'); return; }
+            const rec = new SR();
+            rec.lang = 'ur-PK';
+            rec.interimResults = false;
+            rec.onresult = (event) => {
+              const text = event.results[0][0].transcript;
+              const input = window.parent.document.querySelector(
+                '[data-testid="stChatInput"] textarea, [data-testid="stChatInputTextArea"]');
+              if (input) {
+                const setter = Object.getOwnPropertyDescriptor(
+                  window.parent.HTMLTextAreaElement.prototype, 'value').set;
+                setter.call(input, text);
+                input.dispatchEvent(new window.parent.Event('input', { bubbles: true }));
+                input.focus();
+              } else {
+                alert(text);
+              }
+            };
+            rec.onerror = () => alert('Voice recognition failed. Please try again.');
+            rec.start();
+          });
+        </script>
+        """,
+        height=58,
+    )
+
     if question := st.chat_input(tr("Ask the Agri Assistant..."), key="agri_assistant_input"):
         st.session_state.agri_chat_messages.append({"role": "user", "content": question})
         with st.chat_message("user"):
@@ -1315,6 +1356,51 @@ with tab4:
             st.markdown(f"**{tr('Treatment')}:** {extra_treatment}")
             st.markdown(f"**{tr('Prevention')}:** {extra_prevention}")
             st.caption(tr("Model for this crop is coming soon; library guidance only for now."))
+
+# ---------------- MANDI PRICES & ALERTS ----------------
+with tab5:
+    st.markdown(f"### {tr('💰 Daily Mandi Prices (Punjab)')}")
+    st.caption(tr("Wholesale rates from AMIS Punjab reporting. Confirm with your local mandi before selling."))
+    mandi_crop = st.selectbox(
+        tr("Crop"), ["Wheat", "Seed Cotton", "Rice", "Maize", "Potato", "Tomato", "Sugarcane"],
+        format_func=lambda option: tr(option), key="mandi_crop",
+    )
+    mandi_city = st.text_input(tr("City (optional)"), key="mandi_city", placeholder="Sahiwal")
+    if st.button(tr("Fetch mandi prices"), key="mandi_fetch"):
+        try:
+            with st.spinner(tr("Fetching mandi prices...")):
+                mandi_rows = fetch_mandi_prices(mandi_crop, mandi_city)
+        except requests.exceptions.RequestException:
+            mandi_rows = []
+        if not mandi_rows:
+            st.info(tr("No prices reported for this crop/city today. Try without a city."))
+        else:
+            st.caption(f"{tr('Price date')}: {mandi_rows[0]['date']} · Rs/100kg")
+            for row in mandi_rows[:20]:
+                per_mann = row["fqp"] * 0.4
+                st.markdown(
+                    f"- **{row['city']}** — {tr(row['commodity'])}: "
+                    f"**Rs {row['fqp']:,.0f}/100kg** (Rs {per_mann:,.0f}/mann) · "
+                    f"{tr('range')} Rs {row['min']:,.0f}–{row['max']:,.0f}"
+                )
+    st.markdown(f"### {tr('🚨 Seasonal disease alerts')}")
+    month = datetime.now(ZoneInfo("Asia/Karachi")).month
+    seasonal = {
+        12: "Wheat: scout for stripe rust after fog/dew. Potato: late blight risk in humid nights.",
+        1: "Wheat: stripe/leaf rust watch. Mustard: aphid watch.",
+        2: "Wheat: rust and aphid watch as temperature rises.",
+        3: "Wheat: final rust check before harvest. Cotton sowing: use treated seed.",
+        4: "Cotton: whitefly and thrips watch on young plants.",
+        5: "Cotton: sucking pest watch. Rice nursery: blast watch.",
+        6: "Rice: bacterial leaf blight watch after storms. Cotton: leaf curl watch.",
+        7: "Monsoon: fungal diseases spread fast. Scout after every rain; avoid spraying before rain.",
+        8: "Rice: blast and sheath blight watch. Cotton: bollworm watch.",
+        9: "Rice: neck blast watch at heading. Cotton: pink bollworm watch.",
+        10: "Wheat sowing: treated seed, watch for smut. Sugarcane: red rot watch.",
+        11: "Potato: early/late blight watch. Wheat: germination and weed control.",
+    }
+    st.warning(tr(seasonal[month]))
+    st.caption(tr("Alerts are seasonal guidance. Use the Weather tab for live spray/fungal alerts for your city."))
 
 st.markdown(
     f'<p class="footer-note">🌱 AgriSmart AI · {tr("Built for farmers in Pakistan & beyond")}</p>',
