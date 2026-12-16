@@ -33,6 +33,7 @@ from data import (
     URDU_TREATMENT_DB,
     treatment_db,
 )
+from feedback import save_feedback
 from models import load_disease_model, second_opinion_prediction, specialized_prediction
 from report import build_diagnosis_pdf, create_disease_severity_overlay
 from translations import URDU_UI, URDU_WEATHER_CONDITIONS
@@ -959,9 +960,11 @@ with tab1:
                 else:
                     fb_col1, fb_col2 = st.columns(2)
                     if fb_col1.button(tr("👍 Yes, correct"), key="feedback_yes", use_container_width=True):
+                        save_feedback(clean_name, confidence, True)
                         st.session_state[feedback_key] = "correct"
                         st.rerun()
                     if fb_col2.button(tr("👎 No, wrong"), key="feedback_no", use_container_width=True):
+                        save_feedback(clean_name, confidence, False)
                         st.session_state[feedback_key] = "wrong"
                         st.rerun()
         else:
