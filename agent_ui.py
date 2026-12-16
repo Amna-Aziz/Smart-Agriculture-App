@@ -108,10 +108,48 @@ def render_agent(state: str = "idle", height: int = 300, tr=lambda text: text):
       .bar > div { height: 100%; width: 40%; border-radius: 99px;
                    background: linear-gradient(90deg,#2E7D32,#9CCC65); animation: slideBar 1.3s ease-in-out infinite; }
       @keyframes slideBar { 0% { transform: translateX(-110%);} 100% { transform: translateX(280%);} }
+
+      .laptop { position: absolute; top: 118px; left: 50%; width: 104px; z-index: 5;
+                transform: translateX(-50%) rotateX(14deg); transform-style: preserve-3d;
+                filter: drop-shadow(0 16px 18px rgba(11,46,19,.35)); }
+      .screen { height: 66px; border-radius: 10px 10px 3px 3px; padding: 7px 9px;
+                background: linear-gradient(160deg, #10251A, #1B5E20);
+                border: 3px solid #263238; box-shadow: inset 0 0 18px rgba(105,240,174,.25); }
+      .searchbar { height: 13px; border-radius: 99px; background: rgba(255,255,255,.92);
+                   color: #2E7D32; font-size: 8.5px; font-weight: 800; line-height: 13px;
+                   padding: 0 7px; white-space: nowrap; overflow: hidden; }
+      .searchbar::after { content: "▌"; animation: caret .8s steps(1) infinite; }
+      @keyframes caret { 50% { opacity: 0; } }
+      .code { margin-top: 6px; height: 5px; border-radius: 99px;
+              background: linear-gradient(90deg, #69F0AE, rgba(105,240,174,.15));
+              animation: codeSlide 1.6s ease-in-out infinite alternate; }
+      .code.c2 { width: 78%; animation-delay: .25s; background: linear-gradient(90deg,#A5D6A7,rgba(165,214,167,.12)); }
+      .code.c3 { width: 58%; animation-delay: .5s; background: linear-gradient(90deg,#FFECB3,rgba(255,236,179,.12)); }
+      @keyframes codeSlide { from { transform: translateX(-3px); opacity:.65; } to { transform: translateX(4px); opacity:1; } }
+      .base { height: 9px; margin: 0 -7px; border-radius: 3px 3px 12px 12px;
+              background: linear-gradient(180deg, #546E7A, #263238);
+              transform: rotateX(58deg); transform-origin: top; }
+      .chip { position: absolute; z-index: 6; background: rgba(255,255,255,.94); color: #17351D;
+              border: 1px solid #C8E6C9; border-radius: 999px; padding: 5px 11px;
+              font-size: 12px; font-weight: 800; box-shadow: 0 12px 24px rgba(27,94,32,.22);
+              animation: chipFloat 3.4s cubic-bezier(.45,0,.55,1) infinite; }
+      .chip.c-weather { left: 4%; top: 16%; }
+      .chip.c-soil { right: 3%; top: 30%; animation-delay: .7s; }
+      .chip.c-spray { left: 7%; bottom: 24%; animation-delay: 1.3s; }
+      @keyframes chipFloat { 0%,100% { transform: translateY(0) rotateY(-12deg); }
+                             50% { transform: translateY(-11px) rotateY(12deg); } }
+      .scanning .arm.l { animation: typeL .34s ease-in-out infinite alternate; }
+      .scanning .arm.r { animation: typeR .34s ease-in-out infinite alternate-reverse; }
+      @keyframes typeL { from { transform: rotate(38deg) translateY(0); } to { transform: rotate(52deg) translateY(5px); } }
+      @keyframes typeR { from { transform: rotate(-38deg) translateY(0); } to { transform: rotate(-52deg) translateY(5px); } }
+      @media (max-width: 520px) { .chip { font-size: 10.5px; padding: 4px 8px; } }
     </style>
     <div class="stage __STATE__">
       <div class="glow"></div><div class="ring"></div><div class="ring ring2"></div>
       <div class="orbit">🍃</div>
+      <div class="chip c-weather">🌦️ Weather</div>
+      <div class="chip c-soil">🧪 Soil</div>
+      <div class="chip c-spray">💧 Spray</div>
       <div class="robot">
         <div class="antenna"></div>
         <div class="arm l"></div><div class="arm r"></div>
@@ -121,6 +159,13 @@ def render_agent(state: str = "idle", height: int = 300, tr=lambda text: text):
           <div class="mouth"></div><div class="scanline"></div>
         </div></div>
         <div class="body">__BADGE__</div>
+        <div class="laptop">
+          <div class="screen">
+            <div class="searchbar">🔍 leaf disease…</div>
+            <div class="code"></div><div class="code c2"></div><div class="code c3"></div>
+          </div>
+          <div class="base"></div>
+        </div>
       </div>
       <div class="shadow"></div>
       <div class="bubble">__TITLE__</div>
