@@ -1,0 +1,21 @@
+name: Restore cotton model
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore and rename model
+        run: |
+          git config user.name "Amna-Aziz"
+          git config user.email "Amna-Aziz@users.noreply.github.com"
+          git rm -f models/cotton.onnx
+          git checkout 9c52b6c -- models/cotton-upload.onnx
+          git mv models/cotton-upload.onnx models/cotton.onnx
+          git rm -f .github/workflows/restore-cotton-model.yml
+          git commit -m "Add cotton ONNX model"
+          git push origin HEAD:main
