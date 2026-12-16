@@ -79,3 +79,28 @@ treatment_db = {
     "Tomato___Target_Spot": "Improve plant spacing and airflow. Apply protectant fungicides (chlorothalonil or azoxystrobin) at early symptom onset.",
     "Tomato___Tomato_mosaic_virus": "There is no chemical cure — remove and destroy infected plants immediately. Disinfect tools between plants and control aphid/whitefly vectors to limit spread."
 }
+
+
+# Symptoms and prevention for the disease library (English; treatment text
+# comes from treatment_db / URDU_TREATMENT_DB).
+DISEASE_LIBRARY = {
+    "Apple___Apple_scab": ("Olive-green velvety spots on leaves that turn dark and corky; fruit gets rough scabby patches.", "Rake up fallen leaves, prune for airflow, plant scab-resistant varieties."),
+    "Apple___Black_rot": ("Purple spots with tan centres on leaves; black rotting rings on fruit and cankers on branches.", "Remove mummified fruit and dead wood; keep the orchard clean."),
+    "Apple___Cedar_apple_rust": ("Bright yellow-orange spots on upper leaf surface; tube-like growths underneath.", "Remove nearby cedar/juniper hosts where possible; resistant varieties help."),
+    "Apple___healthy": ("Clean green leaves with no spots, mould or yellowing.", "Regular pruning, balanced fertilizer and orchard hygiene."),
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": ("Long grey-brown rectangular spots running along leaf veins.", "Rotate crops, bury residue, choose resistant hybrids."),
+    "Corn_(maize)___Common_rust_": ("Small reddish-brown powdery pustules scattered on both leaf sides.", "Plant rust-resistant hybrids; scout early in humid weather."),
+    "Corn_(maize)___Northern_Leaf_Blight": ("Long cigar-shaped grey-green lesions along the leaf.", "Resistant hybrids, crop rotation and residue management."),
+    "Corn_(maize)___healthy": ("Uniform green leaves without spots or pustules.", "Balanced NPK, timely irrigation and weed control."),
+    "Grape___Black_rot": ("Tan circular leaf spots with dark borders and black dots; berries shrivel into black mummies.", "Remove mummified berries, prune for airflow, sanitation is key."),
+    "Grape___Esca_(Black_Measles)": ("Yellow/red stripes between leaf veins (tiger stripe); dark spots on berries.", "Remove infected wood, avoid large pruning wounds, disinfect tools."),
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": ("Brown angular spots, often with yellow halo, merging into blighted patches.", "Canopy management for airflow; remove infected leaves."),
+    "Grape___healthy": ("Green leaves, clean canes and evenly ripening bunches.", "Balanced pruning, nutrition and vineyard hygiene."),
+    "Potato___Early_blight": ("Dark spots with concentric rings (target board) on older leaves, yellowing around them.", "Rotate with non-host crops, avoid overhead watering late in day."),
+    "Potato___Late_blight": ("Water-soaked dark patches with white mould underneath in humid weather; very fast spread.", "Certified seed, destroy infected plants, scout after rain."),
+    "Tomato___Bacterial_spot": ("Small dark greasy spots with yellow halo on leaves and fruit.", "Clean seed/transplants, avoid working wet plants, rotate crops."),
+    "Tomato___Late_blight": ("Large dark water-soaked patches, white mould on leaf underside, firm brown fruit rot.", "Remove infected plants immediately; improve airflow; avoid wet foliage."),
+    "Tomato___Septoria_leaf_spot": ("Many small round spots with grey centres and dark borders on lower leaves.", "Mulch to stop soil splash, remove lower infected leaves."),
+    "Tomato___Target_Spot": ("Brown spots with concentric rings, similar to early blight, on leaves and fruit.", "Airflow, sanitation and resistant varieties."),
+    "Tomato___Tomato_mosaic_virus": ("Mottled light/dark green mosaic pattern, leaf curling and stunted growth.", "Remove infected plants, disinfect hands/tools, control aphids."),
+}
