@@ -4,6 +4,17 @@ An AI-powered decision support system for farmers, built with **Streamlit** and 
 
 🚀 **Live demo:** [agrismart-ai-amna.streamlit.app](https://agrismart-ai-amna.streamlit.app/)
 
+## 📸 Screenshots
+
+### Home — leaf diagnosis with the animated Agri Agent
+![AgriSmart AI home screen](docs/screenshots/home.png)
+
+### Diagnosis result — severity banner, confidence ring & top predictions
+![Diagnosis result screen](docs/screenshots/result.png)
+
+### Soil advisory & fertilizer calculator
+![Soil advisory screen](docs/screenshots/soil.png)
+
 ## ✨ Features
 
 - **🍃 Leaf disease diagnosis** — ResNet50 image classification across **19 disease/healthy classes** for apple, corn (maize), grape, potato, and tomato, with model confidence, estimated affected area, spread risk, and treatment urgency.
