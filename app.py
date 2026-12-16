@@ -1,5 +1,6 @@
 from datetime import datetime
 from io import BytesIO
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import requests
@@ -67,7 +68,7 @@ st.markdown("""
         font-family: 'Plus Jakarta Sans', 'Noto Nastaliq Urdu', sans-serif;
     }
     .stApp { background: #F4F8F3; }
-    .block-container { padding-top: 1.2rem; padding-bottom: 2.5rem; max-width: 1180px; }
+    .block-container { padding-top: 1.2rem; padding-bottom: 2.5rem; max-width: 1420px; }
     header[data-testid="stHeader"] { background: transparent; }
     #MainMenu, footer { visibility: hidden; }
 
@@ -160,7 +161,12 @@ st.markdown("""
     div[data-testid="stMetric"] {
         background: #F6FAF6; border: 1px solid #E2EEE1; border-radius: 14px; padding: .8rem 1rem;
     }
-    div[data-testid="stMetricValue"] { color: #1B5E20; font-weight: 800; }
+    div[data-testid="stMetricValue"] { color: #1B5E20; font-weight: 800; font-size: 1.35rem;
+        white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; }
+    div[data-testid="stMetricLabel"] p { white-space: normal; overflow: visible;
+        text-overflow: clip; font-size: .82rem; line-height: 1.25; }
+    .stDownloadButton button { width: 100%; white-space: normal; height: auto; min-height: 48px; }
+    section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] label { font-size: .95rem; }
     div[data-testid="stChatMessage"] { border-radius: 16px; }
 
     /* ---------- Sidebar ---------- */
@@ -504,6 +510,14 @@ with tab1:
     col1, col2 = st.columns([1, 1], gap="large")
 
     with col1:
+        crop_options = ["Auto-detect", "Apple", "Corn", "Grape", "Potato", "Tomato"]
+        selected_crop = st.selectbox(
+            tr("Select your crop (recommended)"),
+            crop_options,
+            format_func=lambda option: tr(option),
+            key="selected_crop",
+            help=tr("Choosing the crop stops the model from confusing one crop with another."),
+        )
         uploaded_file = st.file_uploader(tr("Upload Leaf Image"), type=["jpg", "jpeg", "png"])
         if uploaded_file is not None:
             img = Image.open(uploaded_file)
@@ -539,10 +553,23 @@ with tab1:
                     img_array = np.expand_dims(img_array, axis=0)
 
                     preds = disease_model.predict(img_array, verbose=0)
-                    pred_idx = np.argmax(preds[0])
-                    confidence = float(np.max(preds[0])) * 100
-
                     labels_map = {v: k for k, v in class_indices.items()}
+
+                    # If the farmer told us the crop, only allow that crop's
+                    # classes — a grape leaf can then never become "tomato".
+                    if selected_crop != "Auto-detect":
+                        crop_prefix = "Corn_(maize)" if selected_crop == "Corn" else selected_crop
+                        allowed = [i for i, name in labels_map.items()
+                                   if name.startswith(crop_prefix + "___")]
+                        if allowed:
+                            masked = np.zeros_like(preds[0])
+                            masked[allowed] = preds[0][allowed]
+                            total = masked.sum()
+                            if total > 0:
+                                preds = (masked / total)[None, :]
+
+                    pred_idx = np.argmax(preds[0])
+                    confidence = min(float(np.max(preds[0])) * 100, 99.9)
                     raw_class = labels_map.get(pred_idx, f"Class_{pred_idx}")
                     clean_name = raw_class.replace("___", " - ").replace("_", " ")
                     display_name = display_disease_name(raw_class, clean_name)
@@ -560,13 +587,14 @@ with tab1:
                         <h3>{display_name}</h3>
                         <div class="sev">{tr(severity)}</div>
                     </div>
-                    <div class="conf-ring" style="--pct:{confidence:.0f}%">
-                        <b>{confidence:.0f}%</b><span>{tr("Confidence")}</span>
+                    <div class="conf-ring" style="--pct:{confidence:.1f}%">
+                        <b>{confidence:.1f}%</b><span>{tr("Confidence")}</span>
                     </div>
                 </div>
                 """, unsafe_allow_html=True)
 
-                top_idx = np.argsort(preds[0])[::-1][:3]
+                top_idx = [i for i in np.argsort(preds[0])[::-1][:3]
+                           if float(preds[0][i]) * 100 >= 0.1] or [int(np.argmax(preds[0]))]
                 top_rows = ""
                 for rank, idx in enumerate(top_idx, start=1):
                     t_raw = labels_map.get(int(idx), f"Class_{idx}")
@@ -585,6 +613,38 @@ with tab1:
                     st.warning(tr(
                         "Low Confidence Detection: The uploaded leaf image may belong to an unsupported crop or symptoms are unclear. Please upload a clear, close-up photo of an affected leaf."
                     ))
+
+                # ---- Hugging Face second opinion (38-class MobileNetV2) ----
+                st.markdown("---")
+                st.markdown(tr("#### 🤖 Ensemble Intelligence (Automated HF API Cross-Check)"))
+                agreement = None
+                try:
+                    with st.spinner(tr("Asking the second-opinion model...")):
+                        hf_top3 = second_opinion_prediction(img)
+                    hf_label, hf_score = hf_top3[0]
+
+                    col_a, col_b = st.columns(2)
+                    with col_a:
+                        st.info(f"**{tr('Primary ResNet50')} (19 {tr('classes')}):**\n\n{display_name} ({confidence:.1f}%)")
+                    with col_b:
+                        st.success(f"**{tr('Hugging Face API')} (38 {tr('classes')}):**\n\n{hf_label} ({hf_score:.1f}%)")
+
+                    agreement = model_agreement(raw_class, hf_label)
+                    if agreement == "same":
+                        st.success(tr("✅ **High Consensus:** Both models predict the same condition."))
+                    elif agreement == "same_crop":
+                        st.info(tr("Both models identify the same crop, but their disease predictions differ. Verify symptoms manually."))
+                    else:
+                        st.warning(tr("⚠️ **Secondary Disagreement:** The models predict different crops or conditions. Verify symptoms manually."))
+
+                    st.caption(
+                        tr("Second-opinion top 3") + ": "
+                        + " · ".join(f"{label} ({score:.1f}%)" for label, score in hf_top3)
+                    )
+                    st.caption(tr("Second opinion: MobileNetV2 plant-disease model from Hugging Face (38 classes, 14 crops), running locally."))
+                except Exception:
+                    st.caption(tr("Second-opinion model could not be loaded right now. The primary ResNet50 prediction remains active."))
+
 
                 severity_breakdown = {
                     "✅ Healthy": (0, "Low", 10, "Routine", 10),
@@ -612,6 +672,11 @@ with tab1:
                 )
                 breakdown_columns[2].progress(urgency_score, text=f"{urgency_score}%")
                 st.markdown(f"#### {tr('📋 Recommended Action Plan')}")
+                if agreement == "different":
+                    st.warning(tr(
+                        "⚠️ The two models disagree, so treat this plan as provisional. "
+                        "Confirm the crop above and check symptoms before spraying."
+                    ))
                 if ui_language == "اردو":
                     treatment = URDU_TREATMENT_DB.get(
                         raw_class, URDU_ASSISTANT_RESPONSES["disease"]
@@ -658,42 +723,12 @@ with tab1:
                     st.toast(tr("✅ Diagnosis complete"), icon="🌱")
 
                           
-                # ---- Hugging Face second opinion (38-class MobileNetV2) ----
-                st.markdown("---")
-                st.markdown(tr("#### 🤖 Ensemble Intelligence (Automated HF API Cross-Check)"))
-                try:
-                    with st.spinner(tr("Asking the second-opinion model...")):
-                        hf_top3 = second_opinion_prediction(img)
-                    hf_label, hf_score = hf_top3[0]
-
-                    col_a, col_b = st.columns(2)
-                    with col_a:
-                        st.info(f"**{tr('Primary ResNet50')} (19 {tr('classes')}):**\n\n{display_name} ({confidence:.1f}%)")
-                    with col_b:
-                        st.success(f"**{tr('Hugging Face API')} (38 {tr('classes')}):**\n\n{hf_label} ({hf_score:.1f}%)")
-
-                    agreement = model_agreement(raw_class, hf_label)
-                    if agreement == "same":
-                        st.success(tr("✅ **High Consensus:** Both models predict the same condition."))
-                    elif agreement == "same_crop":
-                        st.info(tr("Both models identify the same crop, but their disease predictions differ. Verify symptoms manually."))
-                    else:
-                        st.warning(tr("⚠️ **Secondary Disagreement:** The models predict different crops or conditions. Verify symptoms manually."))
-
-                    st.caption(
-                        tr("Second-opinion top 3") + ": "
-                        + " · ".join(f"{label} ({score:.1f}%)" for label, score in hf_top3)
-                    )
-                    st.caption(tr("Second opinion: MobileNetV2 plant-disease model from Hugging Face (38 classes, 14 crops), running locally."))
-                except Exception:
-                    st.caption(tr("Second-opinion model could not be loaded right now. The primary ResNet50 prediction remains active."))
-
                 # Save to session history (once per uploaded file, not per rerun)
                 history_key = f"{uploaded_file.name}:{uploaded_file.size}:{raw_class}"
                 if st.session_state.get("last_history_key") != history_key:
                     st.session_state.last_history_key = history_key
                     st.session_state.history.append({
-                        "time": datetime.now().strftime("%H:%M:%S"),
+                        "time": datetime.now(ZoneInfo("Asia/Karachi")).strftime("%H:%M:%S"),
                         "disease": clean_name,
                         "raw_class": raw_class,
                         "confidence": confidence
