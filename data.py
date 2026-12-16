@@ -130,3 +130,14 @@ SPECIALIZED_TREATMENT = {
     "Rice - Sheath Blight": "Reduce plant density, avoid excess nitrogen, drain field briefly; approved fungicide (e.g. validamycin/hexaconazole) per label.",
     "Rice - Tungro": "Virus spread by leafhoppers: remove infected plants, control leafhoppers per local advice, use resistant varieties.",
 }
+
+
+# Library-only entries for crops whose model is not yet in the app.
+EXTRA_LIBRARY = {
+    "Cotton - Bacterial Blight": ("Cotton", "Angular water-soaked spots on leaves turning brown/black, often along veins; boll rot in severe cases.", "Use certified treated seed, destroy crop residue, avoid overhead irrigation; copper-based spray only per local advice.", "Resistant varieties, crop rotation, field sanitation."),
+    "Cotton - Leaf Curl Virus": ("Cotton", "Leaves curl upward/downward, veins thicken, plant stunts; spread by whitefly.", "Remove infected plants early, control whitefly per local advice, use resistant varieties.", "Whitefly management, clean fields, resistant seed."),
+    "Cotton - Fusarium Wilt": ("Cotton", "Yellowing and wilting starting from lower leaves, brown discoloration inside stem.", "Remove wilted plants, rotate with non-host crops, use resistant varieties.", "Soil health, rotation, certified seed."),
+    "Sugarcane - Red Rot": ("Sugarcane", "Reddening of stalk internodes with white patches and sour smell; leaves dry from tip.", "Remove and destroy infected clumps, use healthy setts treated before planting, resistant varieties.", "Clean seed cane, drainage, rotation."),
+    "Sugarcane - Mosaic": ("Sugarcane", "Light/dark green mosaic pattern on young leaves, stunted growth.", "Remove infected plants, use disease-free setts, control aphids per local advice.", "Clean planting material, resistant varieties."),
+    "Sugarcane - Rust": ("Sugarcane", "Orange-brown pustules on leaf underside, yellowing and drying of leaves.", "Approved fungicide per label if severe; resistant varieties next season.", "Balanced fertilizer, resistant varieties, sanitation."),
+}

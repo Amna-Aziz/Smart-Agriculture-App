@@ -72,6 +72,12 @@ def display_disease_name(raw_class: str, english_name: str) -> str:
 # =========================================================
 # CUSTOM STYLING
 # =========================================================
+if ui_language == "اردو":
+    st.markdown(
+        "<style>.block-container, [data-testid='stSidebar'] { direction: rtl; text-align: right; }</style>",
+        unsafe_allow_html=True,
+    )
+
 st.markdown("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
@@ -602,6 +608,8 @@ with tab1:
         uploaded_file = st.file_uploader(tr("Upload Leaf Image"), type=["jpg", "jpeg", "png"])
         if uploaded_file is not None:
             img = Image.open(uploaded_file)
+            if max(img.size) > 1600:
+                img.thumbnail((1600, 1600))
             st.image(img, caption=tr("Uploaded Leaf Image"), use_container_width=True)
             quality = image_quality(np.asarray(img.convert("L").resize((160, 160))))
             if quality["blurry"]:
@@ -935,6 +943,18 @@ with tab1:
                 feedback_key = f"feedback:{uploaded_file.name}:{raw_class}"
                 if st.session_state.get(feedback_key):
                     st.success(tr("Thank you! Your feedback helps improve AgriSmart AI."))
+                    if st.session_state[feedback_key] == "wrong":
+                        from urllib.parse import quote as _quote
+
+                        issue_url = (
+                            "https://github.com/Amna-Aziz/Smart-Agriculture-App/issues/new?title="
+                            + _quote(f"Wrong diagnosis: {clean_name}")
+                            + "&body=" + _quote(
+                                f"Model said: {clean_name} ({confidence:.1f}%). "
+                                "Actual disease/crop was: (please write here)"
+                            )
+                        )
+                        st.link_button(tr("📩 Report this wrong result"), issue_url, use_container_width=True)
                 else:
                     fb_col1, fb_col2 = st.columns(2)
                     if fb_col1.button(tr("👍 Yes, correct"), key="feedback_yes", use_container_width=True):
@@ -1244,6 +1264,16 @@ with tab4:
             treatment_text = URDU_TREATMENT_DB.get(raw_name) if ui_language == "اردو" else treatment_db.get(raw_name)
             st.markdown(f"**{tr('Treatment')}:** {treatment_text}")
             st.markdown(f"**{tr('Prevention')}:** {prevention}")
+
+    for extra_name, (extra_crop, extra_symptoms, extra_treatment, extra_prevention) in EXTRA_LIBRARY.items():
+        if library_search and library_search.lower() not in extra_name.lower():
+            continue
+        with st.expander(f"🌿 {extra_name}"):
+            st.markdown(f"**{tr('Crop')}:** {tr(extra_crop)}")
+            st.markdown(f"**{tr('Symptoms')}:** {extra_symptoms}")
+            st.markdown(f"**{tr('Treatment')}:** {extra_treatment}")
+            st.markdown(f"**{tr('Prevention')}:** {extra_prevention}")
+            st.caption(tr("Model for this crop is coming soon; library guidance only for now."))
 
 st.markdown(
     f'<p class="footer-note">🌱 AgriSmart AI · {tr("Built for farmers in Pakistan & beyond")}</p>',
