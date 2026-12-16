@@ -27,7 +27,14 @@ An AI-powered decision support system for farmers, built with **Streamlit** and 
 - **🧪 Soil advisory** — nutrient recommendations based on soil values.
 - **🌤️ Weather engine** — live weather via OpenWeatherMap, with sowing advice and a spray-window status based on temperature, humidity, and rain.
 - **🌐 Bilingual UI** — full English / اردو interface switch.
-- **🕘 Session history** — recent diagnoses kept in the sidebar during a session.
+- **🕘 Session history** — recent diagnoses kept in the sidebar, with JSON save/restore.
+- **🌾 Wheat & rice models** — specialized Hugging Face ONNX classifiers (wheat: 11 classes incl. leaf/stripe/stem rust; rice: 10 classes incl. blast and bacterial leaf blight), selected from the crop picker and run locally.
+- **📸 Photo guide & quality check** — how to take a good leaf photo, with blur/dark/bright warnings.
+- **📚 Disease library** — every supported disease with symptoms, treatment and prevention, searchable.
+- **🧪 Spray quantity calculator** — total product, water and tank count from the label dose.
+- **💬 WhatsApp sharing & feedback** — send the report on WhatsApp and rate the diagnosis.
+- **🌧️ Weather alerts** — free Open-Meteo weather (no API key) with rain, fungal-risk, heat, wind and spray-window alerts.
+- **📱 Phone install guide** — add AgriSmart to the home screen like an app.
 
 ## 🧬 Supported classes (19)
 
