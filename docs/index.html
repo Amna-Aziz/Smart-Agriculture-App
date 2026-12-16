@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriSmart AI — Install App</title>
+<meta name="theme-color" content="#1B5E20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { min-height: 100vh; background: linear-gradient(160deg, #0B2E13, #1B5E20 55%, #2E7D32);
+         color: #fff; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { max-width: 460px; width: 100%; text-align: center; background: rgba(255,255,255,.07);
+          border: 1px solid rgba(255,255,255,.16); border-radius: 28px; padding: 40px 28px;
+          box-shadow: 0 30px 60px rgba(0,0,0,.35); backdrop-filter: blur(8px); }
+  .icon { width: 104px; height: 104px; border-radius: 26px; box-shadow: 0 16px 34px rgba(0,0,0,.4); }
+  h1 { font-size: 2rem; margin: 18px 0 6px; }
+  p { color: #C8E6C9; line-height: 1.6; margin-bottom: 8px; }
+  .features { text-align: left; margin: 20px auto; max-width: 340px; line-height: 2; color: #E8F5E9; }
+  button, a.btn { display: block; width: 100%; padding: 16px; margin-top: 14px; border: none;
+    border-radius: 16px; font-size: 1.05rem; font-weight: 800; cursor: pointer; text-decoration: none;
+    transition: transform .18s ease, box-shadow .18s ease; }
+  #installBtn { background: linear-gradient(120deg, #66BB6A, #A5D6A7); color: #0B2E13;
+    box-shadow: 0 14px 30px rgba(102,187,106,.45); }
+  #installBtn:hover, a.btn:hover { transform: translateY(-2px); }
+  a.btn { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  #steps { display: none; margin-top: 16px; text-align: left; background: rgba(0,0,0,.25);
+    border-radius: 14px; padding: 14px 18px; line-height: 1.7; color: #E8F5E9; font-size: .95rem; }
+  .small { font-size: .85rem; color: #A5D6A7; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="icon" src="icon-512.png" alt="AgriSmart AI icon">
+    <h1>🌱 AgriSmart AI</h1>
+    <p>Smart farming, made simple — leaf disease diagnosis, soil advice and spray weather in English &amp; Urdu.</p>
+    <div class="features">
+      🍃 40 disease classes · 7 crops<br>
+      🌾 Wheat &amp; rice models included<br>
+      🌧️ Live weather &amp; spray alerts<br>
+      💬 WhatsApp report sharing
+    </div>
+    <button id="installBtn">📱 Install AgriSmart App</button>
+    <a class="btn" href="https://agrismart-ai-amna.streamlit.app/">🌿 Open AgriSmart</a>
+    <div id="steps"></div>
+    <p class="small">Free · No sign-up · Works on any phone</p>
+  </div>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      return;
+    }
+    const ua = navigator.userAgent || '';
+    const steps = document.getElementById('steps');
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      steps.innerHTML = '<b>iPhone:</b> Share button dabayen → <b>Add to Home Screen</b> → Add.';
+    } else if (/Android/i.test(ua)) {
+      steps.innerHTML = '<b>Android:</b> Chrome menu ⋮ → <b>Install app</b> / Add to Home screen.';
+    } else {
+      steps.innerHTML = '<b>Computer:</b> Address bar ka install icon, ya Chrome menu ⋮ → <b>Install page as app</b>.';
+    }
+    steps.style.display = 'block';
+  });
+</script>
+</body>
+</html>
