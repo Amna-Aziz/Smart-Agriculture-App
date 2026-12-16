@@ -1,3 +1,4 @@
+import json
 from datetime import datetime
 from io import BytesIO
 from zoneinfo import ZoneInfo
@@ -19,6 +20,7 @@ from agrismart_logic import (
     model_agreement,
     soil_advisories,
     spray_mix,
+    weather_alerts,
     whatsapp_share_url,
 )
 from assistant import get_agri_assistant_response
@@ -26,7 +28,7 @@ from data import DISEASE_LIBRARY, URDU_ASSISTANT_RESPONSES, URDU_DISEASE_NAMES, 
 from models import load_disease_model, second_opinion_prediction
 from report import build_diagnosis_pdf, create_disease_severity_overlay
 from translations import URDU_UI, URDU_WEATHER_CONDITIONS
-from weather_advice import get_weather_sowing_advice
+from weather_advice import fetch_open_meteo, get_weather_sowing_advice
 
 # =========================================================
 # PAGE CONFIG
@@ -498,6 +500,30 @@ with st.sidebar:
         st.caption(tr("No diagnoses yet this session."))
 
     st.markdown("---")
+    if st.session_state.history:
+        st.download_button(
+            tr("💾 Save history (JSON)"),
+            json.dumps(st.session_state.history, ensure_ascii=False, indent=2),
+            file_name="agrismart-history.json",
+            mime="application/json",
+            use_container_width=True,
+        )
+    history_file = st.file_uploader(tr("📂 Restore saved history"), type=["json"], key="history_restore")
+    if history_file is not None and st.session_state.get("restored_history") != history_file.name:
+        try:
+            restored = json.loads(history_file.getvalue().decode("utf-8"))
+            if isinstance(restored, list):
+                st.session_state.history = restored
+                st.session_state.restored_history = history_file.name
+                st.rerun()
+        except (ValueError, UnicodeDecodeError):
+            st.error(tr("That file is not a valid AgriSmart history file."))
+    with st.expander(tr("📱 Install AgriSmart on your phone")):
+        st.markdown(tr(
+            "**Android (Chrome):** menu ⋮ → *Add to Home screen*\n\n"
+            "**iPhone (Safari):** Share button → *Add to Home Screen*\n\n"
+            "AgriSmart then opens like an app from your home screen."
+        ))
     if st.button(tr("🗑️ Clear History")):
         st.session_state.history = []
         st.rerun()
@@ -991,7 +1017,33 @@ with tab3:
     if st.button(tr("Fetch Advisory")):
         api_key = st.secrets.get("OPENWEATHER_API_KEY", "")
         if not api_key:
-            st.info(tr("Weather service is not available right now. Please try again later."))
+            # Free Open-Meteo fallback: weather works without any API key.
+            try:
+                with st.spinner(f"{tr('Fetching live weather for')} {city}..."):
+                    meteo = fetch_open_meteo(city)
+            except requests.exceptions.RequestException:
+                meteo = None
+            if not meteo:
+                st.error(f"{tr('Could not fetch weather for')} '{city}'.")
+            else:
+                temp, humidity = meteo["temp"], meteo["humidity"]
+                rain_prob, wind_kmh = meteo["rain_mm"], meteo["wind_kmh"]
+                st.markdown(f"#### 📍 {tr('Regional Report')}: **{meteo['place']}**")
+                w1, w2, w3, w4 = st.columns(4)
+                w1.metric(tr("Temperature"), f"{temp:.1f} °C")
+                w2.metric(tr("Humidity"), f"{humidity}%")
+                w3.metric(tr("Rain today"), f"{rain_prob} mm")
+                w4.metric(tr("Wind"), f"{wind_kmh:.0f} km/h")
+                alert_texts = {
+                    "rain_expected": tr("🌧️ Rain expected today. Delay spraying and protect harvested produce."),
+                    "fungal_risk": tr("🍄 High humidity: fungal disease risk is high. Scout leaves closely."),
+                    "heat_stress": tr("🔥 Extreme heat. Irrigate early morning or evening; avoid midday spraying."),
+                    "wind_no_spray": tr("💨 Strong wind. Do not spray; chemicals will drift."),
+                    "good_spray_window": tr("✅ Good spray window today: dry, calm and moderate temperature."),
+                }
+                for alert in weather_alerts(temp, humidity, rain_prob, wind_kmh):
+                    (st.success if alert == "good_spray_window" else st.warning)(alert_texts[alert])
+                st.caption(tr("Live weather by Open-Meteo (free)."))
         else:
             url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}&units=metric"
             try:

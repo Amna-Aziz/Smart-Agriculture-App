@@ -78,3 +78,39 @@ def get_weather_sowing_advice(
         moisture_note = "نمی معتدل ہے؛ مٹی میں یکساں نمی رکھیں اور ضرورت سے زیادہ پانی نہ دیں۔" if is_urdu else "Humidity is moderate; maintain even soil moisture and avoid overwatering."
 
     return season, season_period, major_crops, winter_vegetables, moisture_note
+
+
+def fetch_open_meteo(city: str) -> dict | None:
+    """Free weather (no API key) from Open-Meteo for a city name."""
+    import requests
+
+    geo = requests.get(
+        "https://geocoding-api.open-meteo.com/v1/search",
+        params={"name": city, "count": 1},
+        timeout=8,
+    ).json()
+    results = geo.get("results") or []
+    if not results:
+        return None
+    place = results[0]
+    forecast = requests.get(
+        "https://api.open-meteo.com/v1/forecast",
+        params={
+            "latitude": place["latitude"],
+            "longitude": place["longitude"],
+            "current": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m",
+            "daily": "precipitation_sum",
+            "timezone": "auto",
+        },
+        timeout=8,
+    ).json()
+    current = forecast.get("current", {})
+    daily = forecast.get("daily", {})
+    rain_today = (daily.get("precipitation_sum") or [0])[0] or 0
+    return {
+        "place": f"{place['name']}, {place.get('country', '')}".strip(", "),
+        "temp": current.get("temperature_2m", 0),
+        "humidity": current.get("relative_humidity_2m", 0),
+        "rain_mm": max(current.get("precipitation", 0) or 0, rain_today),
+        "wind_kmh": current.get("wind_speed_10m", 0),
+    }
