@@ -111,13 +111,28 @@ This app is a decision-support tool, not a replacement for professional agricult
 
 **Amina Aziz** — [github.com/Amna-Aziz](https://github.com/Amna-Aziz)
 
+## 🗂️ Project structure
+
+| File | Purpose |
+|---|---|
+| `app.py` | Streamlit interface (hero, tabs, diagnosis flow) |
+| `models.py` | Primary ResNet50 + Hugging Face second-opinion model loading |
+| `agrismart_logic.py` | Pure calculations (severity, spray status, soil, fertilizer) |
+| `data.py` | Disease names, treatments and assistant responses (EN/Urdu) |
+| `translations.py` | Urdu UI translation tables |
+| `assistant.py` | Rule-based Agri Assistant chat |
+| `weather_advice.py` | Seasonal sowing advice |
+| `report.py` | PDF diagnosis report + severity overlay |
+| `agent_ui.py` | Animated 3D Agri Agent |
+| `tests/` | Unit tests (run in CI on every push) |
+
 ## 🧪 Development & Testing
 
 Pure calculation logic (severity badges, spray-weather status, soil advisories and the NPK fertilizer calculator) lives in `agrismart_logic.py`, free of Streamlit/TensorFlow imports so it can be tested quickly.
 
 ```bash
 pip install pytest ruff
-ruff check agrismart_logic.py tests/
+ruff check .
 pytest -q
 ```
 

@@ -1,0 +1,81 @@
+"""Disease names, treatments and assistant responses (English + Urdu)."""
+
+URDU_DISEASE_NAMES = {
+    "Apple___Apple_scab": "سیب - سیب کا اسکیب",
+    "Apple___Black_rot": "سیب - سیاہ سڑن",
+    "Apple___Cedar_apple_rust": "سیب - دیودار سیب کا زنگ",
+    "Apple___healthy": "سیب - صحت مند",
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": "مکئی - سرمئی دھبوں کی بیماری",
+    "Corn_(maize)___Common_rust_": "مکئی - عام زنگ",
+    "Corn_(maize)___Northern_Leaf_Blight": "مکئی - شمالی پتوں کا جھلساؤ",
+    "Corn_(maize)___healthy": "مکئی - صحت مند",
+    "Grape___Black_rot": "انگور - سیاہ سڑن",
+    "Grape___Esca_(Black_Measles)": "انگور - اسکا (سیاہ خسرہ)",
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": "انگور - پتوں کا جھلساؤ",
+    "Grape___healthy": "انگور - صحت مند",
+    "Potato___Early_blight": "آلو - ابتدائی جھلساؤ",
+    "Potato___Late_blight": "آلو - پچھیتی جھلساؤ",
+    "Tomato___Bacterial_spot": "ٹماٹر - بیکٹیریائی دھبے",
+    "Tomato___Late_blight": "ٹماٹر - پچھیتی جھلساؤ",
+    "Tomato___Septoria_leaf_spot": "ٹماٹر - سیپٹوریا کے پتوں کے دھبے",
+    "Tomato___Target_Spot": "ٹماٹر - ٹارگٹ دھبے",
+    "Tomato___Tomato_mosaic_virus": "ٹماٹر - موزیک وائرس",
+}
+
+URDU_TREATMENT_DB = {
+    "Apple___Apple_scab": "متاثرہ پتوں کو جمع کرکے تلف کریں، باغ میں ہوا کی آمدورفت بہتر رکھیں اور مقامی سفارش کے مطابق حفاظتی فنگس کش دوا استعمال کریں۔",
+    "Apple___Black_rot": "متاثرہ شاخیں اور سوکھے پھل درخت اور زمین سے ہٹا کر تلف کریں۔ صفائی برقرار رکھیں اور مقامی ماہر کے مشورے سے حفاظتی فنگس کش دوا استعمال کریں۔",
+    "Apple___Cedar_apple_rust": "اگر ممکن ہو تو قریبی جونیپر یا دیودار کے میزبان پودے ہٹائیں۔ کلیاں کھلنے کے وقت مقامی سفارش کے مطابق حفاظتی فنگس کش دوا استعمال کریں۔",
+    "Apple___healthy": "بیماری کی علامت نہیں ملی۔ مناسب آبپاشی، شاخوں میں ہوا کی آمدورفت اور باغ کی صفائی برقرار رکھیں۔",
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": "فصلوں کی گردش کریں، مزاحم اقسام منتخب کریں اور متاثرہ باقیات کو تلف کریں۔ فنگس کش دوا کے لیے مقامی زرعی سفارش پر عمل کریں۔",
+    "Corn_(maize)___Common_rust_": "مزاحم مکئی کی قسم لگائیں اور بیماری بڑھنے پر مقامی زرعی ماہر سے مناسب فنگس کش دوا کی تصدیق کریں۔",
+    "Corn_(maize)___Northern_Leaf_Blight": "مزاحم قسم استعمال کریں اور متاثرہ فصل کی باقیات تلف کریں یا زمین میں دبا دیں۔ علامات بڑھنے پر مقامی ماہر سے مشورہ کریں۔",
+    "Corn_(maize)___healthy": "فصل صحت مند دکھائی دیتی ہے۔ متوازن کھاد اور ضرورت کے مطابق آبپاشی جاری رکھیں۔",
+    "Grape___Black_rot": "سوکھے متاثرہ انگور اور بیمار بیلیں کاٹ کر تلف کریں۔ بیلوں کی صفائی کریں اور مقامی سفارش کے مطابق حفاظتی فنگس کش دوا استعمال کریں۔",
+    "Grape___Esca_(Black_Measles)": "خشک موسم میں متاثرہ لکڑی کاٹ کر تلف کریں اور اوزار صاف رکھیں۔ اس بیماری کا فوری علاج نہیں؛ بیل کو پانی اور غذائیت کا مناسب انتظام دیں۔",
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": "بیلوں میں ہوا کی آمدورفت بہتر بنانے کے لیے مناسب کانٹ چھانٹ کریں۔ متاثرہ پتے ہٹائیں اور مقامی سفارش کے مطابق علاج کریں۔",
+    "Grape___healthy": "بیل صحت مند دکھائی دیتی ہے۔ مناسب کانٹ چھانٹ، آبپاشی اور متوازن غذائیت جاری رکھیں۔",
+    "Potato___Early_blight": "متاثرہ پتے ہٹائیں، پودوں کے درمیان مناسب فاصلہ رکھیں اور فصلوں کی گردش کریں۔ فنگس کش دوا صرف لیبل اور مقامی سفارش کے مطابق استعمال کریں۔",
+    "Potato___Late_blight": "یہ بیماری تیزی سے پھیل سکتی ہے۔ متاثرہ پودوں کو الگ کریں، شدید متاثرہ پتے تلف کریں اور فوری طور پر مقامی زرعی ماہر سے منظور شدہ علاج پوچھیں۔",
+    "Tomato___Bacterial_spot": "متاثرہ پتے ہٹائیں، اوپر سے پانی دینے سے گریز کریں اور گیلے پودوں کو نہ چھوئیں۔ علاج کے لیے مقامی ماہر اور دوا کے لیبل سے رہنمائی لیں۔",
+    "Tomato___Late_blight": "یہ بیماری تیزی سے پھیل سکتی ہے۔ متاثرہ پودوں کو الگ کریں، شدید متاثرہ حصے تلف کریں اور فوری طور پر مقامی زرعی ماہر سے منظور شدہ علاج پوچھیں۔",
+    "Tomato___Septoria_leaf_spot": "نچلے متاثرہ پتے ہٹا کر تلف کریں، پودوں کے درمیان ہوا کی آمدورفت بہتر رکھیں اور مقامی سفارش کے مطابق علاج کریں۔",
+    "Tomato___Target_Spot": "پودوں کے درمیان مناسب فاصلہ اور ہوا کی آمدورفت رکھیں۔ متاثرہ پتے ہٹائیں اور مناسب علاج کے لیے مقامی زرعی مشورہ لیں۔",
+    "Tomato___Tomato_mosaic_virus": "اس وائرس کا کیمیائی علاج نہیں۔ متاثرہ پودے فوراً نکال کر تلف کریں، اوزار جراثیم سے پاک کریں اور بیماری پھیلانے والے کیڑوں کو قابو کریں۔",
+}
+
+URDU_ASSISTANT_RESPONSES = {
+    "black_rot_clarify": "سیاہ سڑن سیب اور انگور دونوں میں ہو سکتی ہے۔ آپ کس فصل کے بارے میں پوچھ رہے ہیں؟",
+    "label_safety": "کسی بھی دوا کو صرف اس کے لیبل اور مقامی زرعی ماہر کی ہدایات کے مطابق استعمال کریں۔",
+    "spray": "اسپرے کا انتخاب فصل اور بیماری کی درست شناخت پر منحصر ہے۔ دوا کا لیبل پڑھیں، حفاظتی سامان پہنیں، تیز ہوا میں اسپرے نہ کریں، اور بارش متوقع ہو تو اسپرے مؤخر کریں۔ فصل اور علامات بتائیں تو میں زیادہ موزوں مشورہ دوں گا۔",
+    "soil": "مٹی کے ٹیسٹ کے لیے Soil Advisory اور کھاد کی مقدار کے لیے NPK Fertilizer Requirement Calculator استعمال کریں۔ فصل کے مطابق N، P₂O₅ اور K₂O کے ہدف kg/acre میں درج کریں۔ صرف mg/kg ٹیسٹ سے کھاد کی درست مقدار طے نہیں ہوتی؛ فصل اور مٹی کی حالت بھی اہم ہیں۔",
+    "weather": "بارش اسپرے کو دھو سکتی ہے اور زیادہ نمی بعض بیماریوں کو بڑھا سکتی ہے۔ اسپرے سے پہلے Weather Engine دیکھیں، دوا کے لیبل پر درج بارش سے پہلے کا وقفہ اپنائیں، اور تیز ہوا میں اسپرے نہ کریں۔",
+    "disease": "تشخیص کے لیے متاثرہ پتے کی صاف، قریب سے لی گئی تصویر اپ لوڈ کریں۔ ماڈل کا نتیجہ ابتدائی رہنمائی ہے، حتمی تشخیص نہیں؛ فصل، علامات کا پھیلاؤ اور موسم بھی دیکھیں۔",
+    "fallback": "میں فصل کی بیماریوں، اسپرے کی حفاظت، مٹی کی غذائیت اور موسم کے بارے میں مدد کر سکتا ہوں۔ فصل کا نام، علامات، بڑھوتری کا مرحلہ اور اپنا سوال بتائیں۔",
+}
+
+treatment_db = {
+    "Apple___Apple_scab": "Apply protective fungicides such as Captan or Mancozeb during early bloom. Rake and destroy fallen leaves to eliminate overwintering fungal spores.",
+    "Apple___Black_rot": "Prune out infected twigs and remove mummified fruit from the tree and ground. Apply copper-based fungicides on a regular schedule through the growing season.",
+    "Apple___Cedar_apple_rust": "Remove nearby juniper/cedar trees where feasible, since they host the fungus. Apply protective fungicides (myclobutanil or copper-based) starting at bud break.",
+    "Apple___healthy": "No disease detected. Maintain a consistent irrigation schedule and good canopy ventilation to keep the tree in this healthy state.",
+
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": "Rotate with non-host crops and use resistant hybrids where available. Apply strobilurin or triazole fungicides if lesions appear before tasseling.",
+    "Corn_(maize)___Common_rust_": "Plant rust-resistant hybrids. Apply foliar fungicides containing azoxystrobin or propiconazole at the first sign of orange pustules.",
+    "Corn_(maize)___Northern_Leaf_Blight": "Use resistant hybrids and practice deep tillage to bury infected residue. Apply fungicides early if the disease appears before flowering.",
+    "Corn_(maize)___healthy": "Crop is in healthy condition. Maintain balanced nitrogen application, especially during the silking stage.",
+
+    "Grape___Black_rot": "Remove mummified berries and infected canes during dormant pruning. Apply protectant fungicides (mancozeb or myclobutanil) starting at early shoot growth.",
+    "Grape___Esca_(Black_Measles)": "Prune out and destroy infected wood during dry weather. There is no curative spray — focus on vine stress reduction and sanitation.",
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": "Improve canopy airflow through proper leaf pulling. Apply copper-based fungicides at the first sign of leaf spotting.",
+    "Grape___healthy": "Vine is healthy. Continue routine canopy management and balanced fertilization.",
+
+    "Potato___Early_blight": "Apply protective fungicides such as chlorothalonil or mancozeb. Maintain adequate plant spacing and practice a 3-year crop rotation.",
+    "Potato___Late_blight": "Apply systemic fungicides containing metalaxyl or cymoxanil immediately. Destroy severely infected foliage to prevent spore spread — this disease can devastate a field quickly.",
+
+    "Tomato___Bacterial_spot": "Apply copper-based bactericides mixed with mancozeb. Avoid overhead irrigation and working in fields when plants are wet.",
+    "Tomato___Late_blight": "Apply preventive copper-based fungicide sprays immediately and improve field air drainage. Remove and destroy severely affected vines to halt spread.",
+    "Tomato___Septoria_leaf_spot": "Remove and destroy lower infected leaves. Apply chlorothalonil-based fungicides on a 7-10 day schedule during humid conditions.",
+    "Tomato___Target_Spot": "Improve plant spacing and airflow. Apply protectant fungicides (chlorothalonil or azoxystrobin) at early symptom onset.",
+    "Tomato___Tomato_mosaic_virus": "There is no chemical cure — remove and destroy infected plants immediately. Disinfect tools between plants and control aphid/whitefly vectors to limit spread."
+}
