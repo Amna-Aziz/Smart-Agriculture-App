@@ -24,8 +24,15 @@ from agrismart_logic import (
     whatsapp_share_url,
 )
 from assistant import get_agri_assistant_response
-from data import DISEASE_LIBRARY, URDU_ASSISTANT_RESPONSES, URDU_DISEASE_NAMES, URDU_TREATMENT_DB, treatment_db
-from models import load_disease_model, second_opinion_prediction
+from data import (
+    DISEASE_LIBRARY,
+    SPECIALIZED_TREATMENT,
+    URDU_ASSISTANT_RESPONSES,
+    URDU_DISEASE_NAMES,
+    URDU_TREATMENT_DB,
+    treatment_db,
+)
+from models import load_disease_model, second_opinion_prediction, specialized_prediction
 from report import build_diagnosis_pdf, create_disease_severity_overlay
 from translations import URDU_UI, URDU_WEATHER_CONDITIONS
 from weather_advice import fetch_open_meteo, get_weather_sowing_advice
@@ -548,7 +555,7 @@ with tab1:
     col1, col2 = st.columns([1, 1], gap="large")
 
     with col1:
-        crop_options = ["Auto-detect", "Apple", "Corn", "Grape", "Potato", "Tomato"]
+        crop_options = ["Auto-detect", "Apple", "Corn", "Grape", "Potato", "Tomato", "Wheat", "Rice"]
         selected_crop = st.selectbox(
             tr("Select your crop (recommended)"),
             crop_options,
@@ -590,7 +597,59 @@ with tab1:
 
     with col2:
         if uploaded_file is not None:
-            if disease_model is None:
+            if selected_crop in ("Wheat", "Rice"):
+                agent_slot = st.empty()
+                with agent_slot.container():
+                    render_agent("scanning", height=330, tr=tr)
+                with st.spinner(tr("Analyzing leaf image...")):
+                    specialized = specialized_prediction(selected_crop, img)
+                with agent_slot.container():
+                    render_agent("done", height=300, tr=tr)
+                if not specialized:
+                    st.error(tr("The wheat/rice model could not be loaded. Check your internet and try again."))
+                else:
+                    spec_name, spec_prob = specialized[0]
+                    spec_confidence = min(spec_prob * 100, 99.9)
+                    spec_healthy = "healthy" in spec_name.lower()
+                    st.markdown(f"""
+                    <div class="result-banner {'healthy' if spec_healthy else 'moderate'}">
+                        <div>
+                            <span class="crop-chip">🌿 {tr("Crop")}: {tr(selected_crop)}</span>
+                            <h3>{spec_name}</h3>
+                            <div class="sev">{tr("Specialized model")}</div>
+                        </div>
+                        <div class="conf-ring" style="--pct:{spec_confidence:.1f}%">
+                            <b>{spec_confidence:.1f}%</b><span>{tr("Confidence")}</span>
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    spec_rows = ""
+                    for rank, (label, prob) in enumerate(specialized[:3], start=1):
+                        if prob * 100 < 0.1:
+                            continue
+                        spec_rows += (
+                            f'<div class="top3-row"><span>{"🥇" if rank == 1 else "🥈" if rank == 2 else "🥉"} {label}</span>'
+                            f'<b>{prob * 100:.1f}%</b>'
+                            f'<div class="top3-bar"><div style="width:{prob * 100:.1f}%"></div></div></div>'
+                        )
+                    st.markdown(f"**{tr('Top predictions')}**")
+                    st.markdown(spec_rows, unsafe_allow_html=True)
+                    st.markdown(f"**{tr('What to do now')}**")
+                    st.info(SPECIALIZED_TREATMENT.get(spec_name, tr("Confirm with your local agriculture officer before spraying.")))
+                    st.caption(tr("Wheat/rice diagnosis uses a specialized Hugging Face model running locally. Confirm with a local agriculture expert before spraying."))
+                    spec_report = f"AgriSmart AI: {spec_name} ({spec_confidence:.1f}% confidence). {SPECIALIZED_TREATMENT.get(spec_name, '')}"
+                    st.link_button(tr("💬 Share report on WhatsApp"), whatsapp_share_url(spec_report), use_container_width=True)
+                    spec_key = f"{uploaded_file.name}:{uploaded_file.size}:{spec_name}"
+                    if st.session_state.get("last_history_key") != spec_key:
+                        st.session_state.last_history_key = spec_key
+                        st.session_state.history.append({
+                            "time": datetime.now(ZoneInfo("Asia/Karachi")).strftime("%d %b %H:%M"),
+                            "disease": spec_name,
+                            "raw_class": "",
+                            "confidence": spec_confidence,
+                        })
+                        st.rerun()
+            elif disease_model is None:
                 st.error(tr("Model could not be loaded. Check that resnet_plant_disease_model.pkl is in the app folder."))
             else:
                 agent_slot = st.empty()

@@ -104,3 +104,29 @@ DISEASE_LIBRARY = {
     "Tomato___Target_Spot": ("Brown spots with concentric rings, similar to early blight, on leaves and fruit.", "Airflow, sanitation and resistant varieties."),
     "Tomato___Tomato_mosaic_virus": ("Mottled light/dark green mosaic pattern, leaf curling and stunted growth.", "Remove infected plants, disinfect hands/tools, control aphids."),
 }
+
+
+# Treatment guidance for wheat/rice specialized-model labels.
+SPECIALIZED_TREATMENT = {
+    "Wheat - Black Point": "Mostly a seed-quality issue. Use clean certified seed, avoid late irrigation near harvest, and store grain dry.",
+    "Wheat - Blast": "Serious disease. Remove infected heads, avoid excess nitrogen, and consult your agriculture officer urgently about approved fungicides.",
+    "Wheat - Fusarium Foot Rot": "Rotate with non-cereal crops, use treated seed, and avoid sowing into dry stressed soil.",
+    "Wheat - Healthy": "No disease detected. Keep monitoring, especially after rain or heavy dew.",
+    "Wheat - Healthy Leaf": "No disease detected. Keep monitoring, especially after rain or heavy dew.",
+    "Wheat - Leaf Rust": "Spray an approved triazole fungicide (e.g. propiconazole/tebuconazole) per label dose at first pustules; resistant varieties next season.",
+    "Wheat - Leaf Blight": "Remove infected debris, balanced fertilizer (avoid excess nitrogen), and an approved fungicide per label if spreading.",
+    "Wheat - Powdery Mildew": "Improve airflow, avoid excess nitrogen, and spray sulphur or an approved fungicide per label.",
+    "Wheat - Stem Rust": "Urgent: spray an approved triazole fungicide per label immediately and inform your agriculture officer; stem rust spreads fast.",
+    "Wheat - Stripe Rust": "Spray an approved triazole fungicide (e.g. propiconazole) per label at first yellow stripes; scout the whole field.",
+    "Wheat - Wheat Blast": "Serious disease. Remove infected heads, avoid excess nitrogen, and consult your agriculture officer urgently.",
+    "Rice - Other / Unknown": "The model could not recognise this as a known rice disease. Take a sharper close-up or ask your agriculture officer.",
+    "Rice - Bacterial Leaf Blight": "Drain the field for a few days, avoid excess nitrogen, use resistant varieties; copper-based spray only per local advice.",
+    "Rice - Brown Spot": "Improve soil nutrition (especially potassium), use clean seed and seed treatment; fungicide per label if severe.",
+    "Rice - Healthy Leaf": "No disease detected. Maintain water and nutrient balance and keep scouting.",
+    "Rice - Leaf Blast": "Avoid excess nitrogen, keep field flooded evenly, and spray an approved fungicide (e.g. tricyclazole) per label at first spots.",
+    "Rice - Leaf Scald": "Balanced fertilizer, clean seed, and remove infected debris; fungicide per local advice if spreading.",
+    "Rice - Narrow Brown Leaf Spot": "Balanced potassium, clean seed and field sanitation usually control it; fungicide per label if severe.",
+    "Rice - Rice Hispa": "Clip and destroy damaged leaf tips, avoid excess nitrogen; insecticide only per local advice and label.",
+    "Rice - Sheath Blight": "Reduce plant density, avoid excess nitrogen, drain field briefly; approved fungicide (e.g. validamycin/hexaconazole) per label.",
+    "Rice - Tungro": "Virus spread by leafhoppers: remove infected plants, control leafhoppers per local advice, use resistant varieties.",
+}
