@@ -18,10 +18,11 @@ from agrismart_logic import (
     image_quality,
     model_agreement,
     soil_advisories,
+    spray_mix,
     whatsapp_share_url,
 )
 from assistant import get_agri_assistant_response
-from data import URDU_ASSISTANT_RESPONSES, URDU_DISEASE_NAMES, URDU_TREATMENT_DB, treatment_db
+from data import DISEASE_LIBRARY, URDU_ASSISTANT_RESPONSES, URDU_DISEASE_NAMES, URDU_TREATMENT_DB, treatment_db
 from models import load_disease_model, second_opinion_prediction
 from report import build_diagnosis_pdf, create_disease_severity_overlay
 from translations import URDU_UI, URDU_WEATHER_CONDITIONS
@@ -504,10 +505,11 @@ with st.sidebar:
 # =========================================================
 # NAVIGATION TABS
 # =========================================================
-tab1, tab2, tab3 = st.tabs([
+tab1, tab2, tab3, tab4 = st.tabs([
     tr("🍃 Leaf Disease Diagnosis"),
     tr("🧪 Soil Advisory"),
-    tr("🌤️ Weather Engine")
+    tr("🌤️ Weather Engine"),
+    tr("📚 Disease Library")
 ])
 
 # ---------------------------------------------------------
@@ -798,6 +800,19 @@ with tab1:
                         mime="application/pdf",
                         key="download_diagnosis_report_pdf"
                     )
+                with st.expander(tr("🧪 Spray quantity calculator")):
+                    st.caption(tr("Enter the dose written on your product label. Always follow the label."))
+                    dose = st.number_input(tr("Dose per litre of water (ml or g)"), min_value=0.0, value=2.0, step=0.5, key="spray_dose")
+                    water_acre = st.number_input(tr("Water per acre (litres)"), min_value=0.0, value=100.0, step=10.0, key="spray_water")
+                    spray_area = st.number_input(tr("Area to spray (acres)"), min_value=0.0, value=1.0, step=0.5, key="spray_area")
+                    tank_size = st.number_input(tr("Sprayer tank size (litres)"), min_value=1.0, value=16.0, step=1.0, key="spray_tank")
+                    mix = spray_mix(dose, water_acre, spray_area, tank_size)
+                    st.success(
+                        f"{tr('Total product needed')}: **{mix['total_product']:.0f} ml/g** · "
+                        f"{tr('Total water')}: **{mix['total_water_litres']:.0f} L** · "
+                        f"{tr('Per tank')}: **{mix['product_per_tank']:.0f} ml/g** · "
+                        f"{tr('Tanks')}: **{mix['tanks']}**"
+                    )
                 st.link_button(
                     tr("💬 Share report on WhatsApp"),
                     whatsapp_share_url(report_text),
@@ -1072,6 +1087,24 @@ with tab3:
                     ))
             except requests.exceptions.RequestException:
                 st.error(tr("Network error while fetching weather data. Check your internet connection."))
+
+# ---------------- DISEASE LIBRARY ----------------
+with tab4:
+    st.markdown(f"### {tr('📚 Disease Library')}")
+    st.caption(tr("Browse every disease AgriSmart AI can detect, with symptoms, treatment and prevention."))
+    library_search = st.text_input(tr("Search disease or crop"), key="library_search")
+    for raw_name, (symptoms, prevention) in DISEASE_LIBRARY.items():
+        crop_name = raw_name.split("___")[0].replace("_", " ")
+        english_name = crop_name + " - " + raw_name.split("___", 1)[1].replace("_", " ").strip()
+        disease_name = display_disease_name(raw_name, english_name)
+        if library_search and library_search.lower() not in f"{crop_name} {english_name} {disease_name}".lower():
+            continue
+        with st.expander(f"🌿 {disease_name}"):
+            st.markdown(f"**{tr('Crop')}:** {tr(crop_name)}")
+            st.markdown(f"**{tr('Symptoms')}:** {symptoms}")
+            treatment_text = URDU_TREATMENT_DB.get(raw_name) if ui_language == "اردو" else treatment_db.get(raw_name)
+            st.markdown(f"**{tr('Treatment')}:** {treatment_text}")
+            st.markdown(f"**{tr('Prevention')}:** {prevention}")
 
 st.markdown(
     f'<p class="footer-note">🌱 AgriSmart AI · {tr("Built for farmers in Pakistan & beyond")}</p>',
