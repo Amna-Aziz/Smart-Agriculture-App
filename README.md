@@ -2,6 +2,8 @@
 
 An AI-powered decision support system for farmers, built with **Streamlit** and a fine-tuned **ResNet50** model. Upload a photo of a plant leaf to identify disease, get a treatment plan in **English or Urdu**, check soil nutrient advice, and see live weather guidance for sowing and spraying.
 
+🚀 **Live demo:** [agrismart-ai-amna.streamlit.app](https://agrismart-ai-amna.streamlit.app/)
+
 ## ✨ Features
 
 - **🍃 Leaf disease diagnosis** — ResNet50 image classification across **19 disease/healthy classes** for apple, corn (maize), grape, potato, and tomato, with model confidence, estimated affected area, spread risk, and treatment urgency.
