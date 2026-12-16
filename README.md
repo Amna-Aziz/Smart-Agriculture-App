@@ -1,0 +1,97 @@
+# 🌱 AgriSmart AI — Smart Agriculture App
+
+An AI-powered decision support system for farmers, built with **Streamlit** and a fine-tuned **ResNet50** model. Upload a photo of a plant leaf to identify disease, get a treatment plan in **English or Urdu**, check soil nutrient advice, and see live weather guidance for sowing and spraying.
+
+## ✨ Features
+
+- **🍃 Leaf disease diagnosis** — ResNet50 image classification across **19 disease/healthy classes** for apple, corn (maize), grape, potato, and tomato, with model confidence, estimated affected area, spread risk, and treatment urgency.
+- **📋 Treatment action plans** — a recommended action plan for every supported class, downloadable as a **PDF or text report**.
+- **🔍 Severity overlay** — a visual heatmap-style overlay highlighting likely discolored spots on the uploaded leaf.
+- **🤖 Second opinion** — optional cross-check of the diagnosis through a Hugging Face inference model.
+- **🔊 Audio report** — listen to the diagnosis report (text-to-speech), useful in the field.
+- **🧪 Soil advisory** — nutrient recommendations based on soil values.
+- **🌤️ Weather engine** — live weather via OpenWeatherMap, with sowing advice and a spray-window status based on temperature, humidity, and rain.
+- **🌐 Bilingual UI** — full English / اردو interface switch.
+- **🕘 Session history** — recent diagnoses kept in the sidebar during a session.
+
+## 🧬 Supported classes (19)
+
+| Crop | Classes |
+| --- | --- |
+| Apple | Apple scab, Black rot, Cedar apple rust, Healthy |
+| Corn (maize) | Cercospora leaf spot / Gray leaf spot, Common rust, Northern Leaf Blight, Healthy |
+| Grape | Black rot, Esca (Black Measles), Leaf blight (Isariopsis Leaf Spot), Healthy |
+| Potato | Early blight, Late blight |
+| Tomato | Bacterial spot, Late blight, Septoria leaf spot, Target Spot, Tomato mosaic virus |
+
+## 🛠️ Tech stack
+
+- **Python** + **Streamlit** for the web app
+- **TensorFlow / Keras (ResNet50)** for plant disease classification
+- **Pillow / NumPy** for image handling and the severity overlay
+- **ReportLab** for PDF report export
+- **gTTS** for audio reports
+- **OpenWeatherMap API** for live weather
+- **Hugging Face Inference** for the optional second-opinion check
+
+## 🚀 Getting started
+
+### 1. Clone the repository (with Git LFS)
+
+The trained model (`resnet_plant_disease_model.pkl`, ~173 MB) is stored with Git LFS, so make sure [Git LFS](https://git-lfs.com/) is installed first:
+
+```bash
+git lfs install
+git clone https://github.com/Amna-Aziz/Smart-Agriculture-App.git
+cd Smart-Agriculture-App
+git lfs pull
+```
+
+### 2. Install dependencies
+
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+### 3. Add your API keys (optional but recommended)
+
+Create `.streamlit/secrets.toml` (this file is git-ignored — never commit real keys):
+
+```toml
+OPENWEATHER_API_KEY = "your-openweathermap-api-key"
+HF_API_TOKEN = "your-huggingface-token"
+```
+
+- `OPENWEATHER_API_KEY` enables the live weather engine.
+- `HF_API_TOKEN` (with Inference Providers permission) enables the second-opinion check.
+
+The leaf diagnosis, soil advisory, and reports work without these keys.
+
+### 4. Run the app
+
+```bash
+streamlit run app.py
+```
+
+Then open the local URL Streamlit prints (usually http://localhost:8501).
+
+## 📁 Project structure
+
+```
+Smart-Agriculture-App/
+├── app.py                              # Streamlit app: UI, diagnosis, soil, weather, reports
+├── requirements.txt                    # Python dependencies
+├── resnet_plant_disease_model.pkl      # Fine-tuned ResNet50 model (Git LFS)
+└── .streamlit/
+    └── config.toml                     # App theme
+```
+
+## ⚠️ Disclaimer
+
+This app is a decision-support tool, not a replacement for professional agricultural advice. Disease predictions depend on image quality and only cover the 19 classes listed above — a clear, close-up photo of an affected leaf gives the best results. Always confirm treatment decisions, especially chemical sprays, with a local agriculture expert and follow label instructions.
+
+## 👩‍💻 Author
+
+**Amina Aziz** — [github.com/Amna-Aziz](https://github.com/Amna-Aziz)

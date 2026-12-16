@@ -1,9 +1,7 @@
-streamlit
-tensorflow
-numpy
-pillow
-pandas
-scikit-learn
-requests
-gTTS
-reportlab
+streamlit>=1.40,<2.0
+tensorflow>=2.16,<2.20
+numpy>=1.26,<3.0
+Pillow>=10.0,<12.0
+requests>=2.32,<3.0
+gTTS>=2.5,<3.0
+reportlab>=4.2,<5.0
