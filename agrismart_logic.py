@@ -151,7 +151,11 @@ def image_quality(gray_pixels) -> dict:
     width = len(rows[0]) if height else 0
     if height < 3 or width < 3:
         return {"brightness": 0.0, "blur_score": 0.0, "too_dark": True, "too_bright": False, "blurry": True}
-    brightness = sum(sum(row) for row in rows) / (height * width)
+    flat = [value for row in rows for value in row]
+    # Ignore near-black background (common in leaf photos on black) so a
+    # well-lit leaf is not flagged as a dark photo.
+    lit = [value for value in flat if value > 25]
+    brightness = sum(lit) / len(lit) if len(lit) > len(flat) * 0.15 else sum(flat) / len(flat)
     laplacians = []
     for y in range(1, height - 1):
         for x in range(1, width - 1):

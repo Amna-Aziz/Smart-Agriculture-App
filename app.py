@@ -200,7 +200,7 @@ st.markdown("""
     .breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin: .4rem 0 1rem; }
     .breakdown-card { background: #F6FAF6; border: 1px solid #E2EEE1; border-radius: 14px; padding: .85rem 1rem; min-width: 0; }
     .breakdown-card .label { font-size: .82rem; color: #5B6B5D; line-height: 1.3; overflow-wrap: break-word; }
-    .breakdown-card .value { font-size: 1.45rem; font-weight: 800; color: #1B5E20; line-height: 1.2; overflow-wrap: break-word; }
+    .breakdown-card .value { font-size: 1.15rem; white-space: nowrap; font-weight: 800; color: #1B5E20; line-height: 1.2; overflow-wrap: break-word; }
     .breakdown-bar { height: 8px; border-radius: 999px; background: #E2EEE1; margin-top: .55rem; overflow: hidden; }
     .breakdown-bar div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #66BB6A, #1B5E20); }
     .breakdown-pct { font-size: .8rem; color: #5B6B5D; margin-top: .3rem; }
@@ -352,7 +352,7 @@ st.markdown("""
     /* ---------- Result screen ---------- */
     .result-banner {
         border-radius: 20px; padding: 1.5rem 1.6rem; color: #fff; margin-bottom: 1rem;
-        display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
+        display: flex; align-items: center; gap: 1rem; flex-wrap: nowrap;
         box-shadow: 0 18px 38px rgba(27,94,32,.25);
         animation: resultIn .7s cubic-bezier(.22,1,.36,1) both;
     }
@@ -366,7 +366,7 @@ st.markdown("""
     .result-banner h3 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.9rem); font-weight: 800; color: #fff; line-height: 1.2; }
     .result-banner .sev { margin-top: .45rem; font-weight: 700; opacity: .95; }
     .conf-ring {
-        margin-left: auto; width: 104px; height: 104px; border-radius: 50%; flex: 0 0 auto;
+        margin-left: auto; width: 88px; height: 88px; border-radius: 50%; flex: 0 0 auto;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
         background: conic-gradient(#fff var(--pct), rgba(255,255,255,.28) 0);
         position: relative; animation: ringIn .9s cubic-bezier(.22,1,.36,1) both;
@@ -412,8 +412,8 @@ st.markdown(f"""
     <p class="hero-title">{tr("Smart farming, made simple")}</p>
     <p class="hero-subtitle">{tr("Diagnose leaf disease, plan soil nutrition, and check spray weather — in English or Urdu.")}</p>
     <div class="hero-stats">
-        <div class="hero-stat"><b>19</b><span>{tr("Disease classes")}</span></div>
-        <div class="hero-stat"><b>5</b><span>{tr("Crops supported")}</span></div>
+        <div class="hero-stat"><b>40</b><span>{tr("Disease classes")}</span></div>
+        <div class="hero-stat"><b>7</b><span>{tr("Crops supported")}</span></div>
         <div class="hero-stat"><b>EN / اردو</b><span>{tr("Languages")}</span></div>
         <div class="hero-stat"><b>PDF + 🔊</b><span>{tr("PDF + audio reports")}</span></div>
     </div>
@@ -728,7 +728,7 @@ with tab1:
 
                 # ---- Hugging Face second opinion (38-class MobileNetV2) ----
                 st.markdown("---")
-                st.markdown(tr("#### 🤖 Ensemble Intelligence (Automated HF API Cross-Check)"))
+                st.markdown(tr("#### 🤖 Ensemble Intelligence (Two-Model Cross-Check)"))
                 agreement = None
                 try:
                     with st.spinner(tr("Asking the second-opinion model...")):
