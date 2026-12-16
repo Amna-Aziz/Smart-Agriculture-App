@@ -144,3 +144,18 @@ pytest -q
 ```
 
 GitHub Actions runs the same checks on every push to `main` and on pull requests.
+
+## 🧪 Model card & limitations
+
+- Primary model: fine-tuned ResNet50, 19 classes (apple, corn, grape, potato, tomato).
+- Second opinion: MobileNetV2 (38 PlantVillage classes) running locally via ONNX.
+- Specialized models: wheat (11 classes), rice (10 classes) and cotton (4 classes,
+  DenseNet-121 converted to ONNX) from Hugging Face, running locally.
+- Lab-photo accuracy does not guarantee field accuracy. Lighting, background,
+  cultivar and unseen diseases can change results, and two models can disagree —
+  the app shows a caution in that case.
+- Always confirm with a local agriculture expert before spraying.
+- Feedback: 👍/👎 in the app. With Supabase secrets configured
+  (`SUPABASE_URL`, `SUPABASE_KEY`) feedback is stored in a `feedback` table;
+  otherwise wrong results can be reported as a GitHub issue from the app.
+- Installable PWA page: https://amna-aziz.github.io/Smart-Agriculture-App/
