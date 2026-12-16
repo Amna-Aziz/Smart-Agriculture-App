@@ -109,18 +109,18 @@ def render_agent(state: str = "idle", height: int = 300, tr=lambda text: text):
                    background: linear-gradient(90deg,#2E7D32,#9CCC65); animation: slideBar 1.3s ease-in-out infinite; }
       @keyframes slideBar { 0% { transform: translateX(-110%);} 100% { transform: translateX(280%);} }
 
-      .laptop { position: absolute; top: 118px; left: 50%; width: 104px; z-index: 5;
+      .laptop { position: absolute; top: 104px; left: 50%; width: 150px; z-index: 5;
                 transform: translateX(-50%) rotateX(14deg); transform-style: preserve-3d;
                 filter: drop-shadow(0 16px 18px rgba(11,46,19,.35)); }
-      .screen { height: 66px; border-radius: 10px 10px 3px 3px; padding: 7px 9px;
+      .screen { height: 92px; border-radius: 10px 10px 3px 3px; padding: 7px 9px;
                 background: linear-gradient(160deg, #10251A, #1B5E20);
                 border: 3px solid #263238; box-shadow: inset 0 0 18px rgba(105,240,174,.25); }
-      .searchbar { height: 13px; border-radius: 99px; background: rgba(255,255,255,.92);
-                   color: #2E7D32; font-size: 8.5px; font-weight: 800; line-height: 13px;
+      .searchbar { height: 18px; border-radius: 99px; background: rgba(255,255,255,.92);
+                   color: #2E7D32; font-size: 11px; font-weight: 800; line-height: 18px;
                    padding: 0 7px; white-space: nowrap; overflow: hidden; }
       .searchbar::after { content: "▌"; animation: caret .8s steps(1) infinite; }
       @keyframes caret { 50% { opacity: 0; } }
-      .code { margin-top: 6px; height: 5px; border-radius: 99px;
+      .code { margin-top: 9px; height: 7px; border-radius: 99px;
               background: linear-gradient(90deg, #69F0AE, rgba(105,240,174,.15));
               animation: codeSlide 1.6s ease-in-out infinite alternate; }
       .code.c2 { width: 78%; animation-delay: .25s; background: linear-gradient(90deg,#A5D6A7,rgba(165,214,167,.12)); }
@@ -147,9 +147,6 @@ def render_agent(state: str = "idle", height: int = 300, tr=lambda text: text):
     <div class="stage __STATE__">
       <div class="glow"></div><div class="ring"></div><div class="ring ring2"></div>
       <div class="orbit">🍃</div>
-      <div class="chip c-weather">🌦️ Weather</div>
-      <div class="chip c-soil">🧪 Soil</div>
-      <div class="chip c-spray">💧 Spray</div>
       <div class="robot">
         <div class="antenna"></div>
         <div class="arm l"></div><div class="arm r"></div>
