@@ -92,3 +92,21 @@ class TestBags:
     def test_full_bags(self, kg, bags):
         assert full_bags_needed(kg) == bags
         assert bags == (math.ceil(kg / 50) if kg > 0 else 0)
+
+
+class TestModelAgreement:
+    def test_same_condition(self):
+        from agrismart_logic import model_agreement
+
+        assert model_agreement("Corn_(maize)___Common_rust_", "Corn (Maize) with Common Rust") == "same"
+        assert model_agreement("Apple___healthy", "Healthy Apple") == "same"
+
+    def test_same_crop_different_disease(self):
+        from agrismart_logic import model_agreement
+
+        assert model_agreement("Tomato___Late_blight", "Tomato with Early Blight") == "same_crop"
+
+    def test_different_crop(self):
+        from agrismart_logic import model_agreement
+
+        assert model_agreement("Corn_(maize)___Common_rust_", "Healthy Blueberry Plant") == "different"

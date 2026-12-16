@@ -20,6 +20,7 @@ from agrismart_logic import (
     full_bags_needed,
     get_severity,
     get_spray_weather_status,
+    model_agreement,
     soil_advisories,
 )
 
@@ -127,6 +128,10 @@ URDU_UI = {
     "⚠️ High-risk disease detected — review treatment plan below": "⚠️ زیادہ خطرے والی بیماری ملی ہے؛ نیچے دیا گیا علاج دیکھیں۔",
     "✅ Diagnosis complete": "✅ تشخیص مکمل ہو گئی۔",
     "#### 🤖 Ensemble Intelligence (Automated HF API Cross-Check)": "#### 🤖 دو ماڈلز کا خودکار موازنہ",
+    "Asking the second-opinion model...": "دوسرے ماڈل سے رائے لی جا رہی ہے...",
+    "Second-opinion top 3": "دوسرے ماڈل کی سرفہرست 3",
+    "Second opinion: MobileNetV2 plant-disease model from Hugging Face (38 classes, 14 crops), running locally.": "دوسری رائے: Hugging Face کا MobileNetV2 ماڈل (38 اقسام، 14 فصلیں)، یہیں چل رہا ہے۔",
+    "Second-opinion model could not be loaded right now. The primary ResNet50 prediction remains active.": "دوسرا ماڈل اس وقت لوڈ نہیں ہو سکا۔ بنیادی ResNet50 نتیجہ برقرار ہے۔",
     "HF_API_TOKEN is missing. Add a Hugging Face token with Inference Providers permission to `.streamlit/secrets.toml`.": "HF_API_TOKEN موجود نہیں۔ Inference Providers اجازت والا Hugging Face ٹوکن `.streamlit/secrets.toml` میں شامل کریں۔",
     "Hugging Face model is loading. Please retry shortly.": "Hugging Face ماڈل لوڈ ہو رہا ہے۔ کچھ دیر بعد دوبارہ کوشش کریں۔",
     "Hugging Face returned an unexpected response. The primary ResNet50 prediction remains active.": "Hugging Face سے غیر متوقع جواب ملا۔ بنیادی ResNet50 نتیجہ برقرار ہے۔",
@@ -720,32 +725,58 @@ treatment_db = {
     "Tomato___Tomato_mosaic_virus": "There is no chemical cure — remove and destroy infected plants immediately. Disinfect tools between plants and control aphid/whitefly vectors to limit spread."
 }
 
-DEFAULT_HF_MODEL_ID = "linkanjarad/mobilenet_v2_1.0_224-plant-disease-identification"
+HF_ONNX_MODEL_URL = (
+    "https://huggingface.co/onnx-community/"
+    "mobilenet_v2_1.0_224-plant-disease-identification-ONNX/resolve/main/onnx/model.onnx"
+)
+HF_ONNX_CONFIG_URL = (
+    "https://huggingface.co/onnx-community/"
+    "mobilenet_v2_1.0_224-plant-disease-identification-ONNX/resolve/main/config.json"
+)
 
 
-def query_huggingface_second_opinion(image_bytes, hf_token, model_id):
-    api_url = f"https://router.huggingface.co/hf-inference/models/{model_id}"
-    headers = {
-        "Authorization": f"Bearer {hf_token}",
-        "Content-Type": "application/octet-stream"
-    }
-    try:
-        response = requests.post(api_url, headers=headers, data=image_bytes, timeout=30)
-        try:
-            payload = response.json()
-        except requests.exceptions.JSONDecodeError:
-            payload = {"error": response.text[:500] or response.reason}
+@st.cache_resource(show_spinner=False)
+def load_second_opinion_model():
+    """Download (once) and load the Hugging Face MobileNetV2 ONNX model.
 
-        if response.ok:
-            return payload, None
+    38 PlantVillage classes across 14 crops, ~9 MB, runs locally on CPU,
+    so no API token or per-request limits are involved.
+    """
+    import json
+    import os
+    import tempfile
 
-        if isinstance(payload, dict):
-            error = payload.get("error", str(payload))
-        else:
-            error = str(payload)
-        return None, f"HTTP {response.status_code}: {error}"
-    except requests.exceptions.RequestException as exc:
-        return None, f"Network error: {exc}"
+    import onnxruntime as ort
+
+    cache_dir = os.path.join(tempfile.gettempdir(), "agrismart_hf_model")
+    os.makedirs(cache_dir, exist_ok=True)
+    model_path = os.path.join(cache_dir, "model.onnx")
+    config_path = os.path.join(cache_dir, "config.json")
+    for url, path in ((HF_ONNX_MODEL_URL, model_path), (HF_ONNX_CONFIG_URL, config_path)):
+        if not os.path.exists(path) or os.path.getsize(path) == 0:
+            response = requests.get(url, timeout=120)
+            response.raise_for_status()
+            with open(path, "wb") as handle:
+                handle.write(response.content)
+    with open(config_path, encoding="utf-8") as handle:
+        labels = json.load(handle)["id2label"]
+    session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+    return session, labels
+
+
+def second_opinion_prediction(image: Image.Image):
+    """Top-3 predictions from the Hugging Face second-opinion model."""
+    session, labels = load_second_opinion_model()
+    resized = image.convert("RGB").resize((224, 224))
+    array = np.asarray(resized, dtype=np.float32) / 255.0
+    array = (array - 0.5) / 0.5
+    array = array.transpose(2, 0, 1)[None, :, :, :]
+    logits = session.run(None, {session.get_inputs()[0].name: array})[0][0]
+    probabilities = np.exp(logits - logits.max())
+    probabilities = probabilities / probabilities.sum()
+    top_indices = np.argsort(probabilities)[::-1][:3]
+    return [(labels[str(index)], float(probabilities[index]) * 100) for index in top_indices]
+
 
 def get_agri_assistant_response(question: str) -> str:
     query = re.sub(r"[^\w]+", " ", question.lower(), flags=re.UNICODE).strip()
@@ -1404,58 +1435,35 @@ with tab1:
                     st.toast(tr("✅ Diagnosis complete"), icon="🌱")
 
                           
-                # ---- Optional: Hugging Face second opinion (cross-check) ----
-
+                # ---- Hugging Face second opinion (38-class MobileNetV2) ----
+                st.markdown("---")
+                st.markdown(tr("#### 🤖 Ensemble Intelligence (Automated HF API Cross-Check)"))
                 try:
-                    hf_token = st.secrets.get("HF_API_TOKEN", "")
-                    hf_model_id = st.secrets.get(
-                        "HF_MODEL_ID", DEFAULT_HF_MODEL_ID
-                    )
-                except Exception:
-                    hf_token = ""
-                    hf_model_id = DEFAULT_HF_MODEL_ID
+                    with st.spinner(tr("Asking the second-opinion model...")):
+                        hf_top3 = second_opinion_prediction(img)
+                    hf_label, hf_score = hf_top3[0]
 
-                if hf_token:
-                    st.markdown("---")
-                    st.markdown(tr("#### 🤖 Ensemble Intelligence (Automated HF API Cross-Check)"))
-                    uploaded_file.seek(0)
-                    img_bytes = uploaded_file.read()
+                    col_a, col_b = st.columns(2)
+                    with col_a:
+                        st.info(f"**{tr('Primary ResNet50')} (19 {tr('classes')}):**\n\n{display_name} ({confidence:.1f}%)")
+                    with col_b:
+                        st.success(f"**{tr('Hugging Face API')} (38 {tr('classes')}):**\n\n{hf_label} ({hf_score:.1f}%)")
 
-                    with st.spinner("Calling Hugging Face API for automated cross-check..."):
-                        hf_result, hf_error = query_huggingface_second_opinion(
-                            img_bytes, hf_token, hf_model_id
-                        )
-
-                    if isinstance(hf_result, list) and hf_result and "label" in hf_result[0]:
-                        top = hf_result[0]
-                        hf_label = top["label"].replace("___", " - ").replace("_", " ")
-                        hf_score = top["score"] * 100
-
-                        col_a, col_b = st.columns(2)
-                        with col_a:
-                            st.info(f"**{tr('Primary ResNet50')}:**\n\n{display_name} ({confidence:.1f}%)")
-                        with col_b:
-                            st.success(f"**{tr('Hugging Face API')}:**\n\n{hf_label} ({hf_score:.1f}%)")
-
-                        primary_crop = clean_name.split("-")[0].strip().lower()
-                        hf_crop = hf_label.split("-")[0].strip().lower()
-                        if clean_name.lower() == hf_label.lower():
-                            st.success(tr("✅ **High Consensus:** Both models predict the same condition."))
-                        elif primary_crop == hf_crop:
-                            st.info(tr("Both models identify the same crop, but their disease predictions differ. Verify symptoms manually."))
-                        else:
-                            st.warning(tr("⚠️ **Secondary Disagreement:** The models predict different crops or conditions. Verify symptoms manually."))
-                    elif hf_error and "503" in hf_error and "loading" in hf_error.lower():
-                        st.warning(tr("Hugging Face model is loading. Please retry shortly."))
-                    elif hf_error:
-                        st.warning(f"{tr('Hugging Face cross-check failed')}: {hf_error}")
-                        st.caption(tr("Check that the model ID is correct and enabled for Inference Providers, and that HF_API_TOKEN has Inference Providers permission."))
+                    agreement = model_agreement(raw_class, hf_label)
+                    if agreement == "same":
+                        st.success(tr("✅ **High Consensus:** Both models predict the same condition."))
+                    elif agreement == "same_crop":
+                        st.info(tr("Both models identify the same crop, but their disease predictions differ. Verify symptoms manually."))
                     else:
-                        st.caption(tr("Hugging Face returned an unexpected response. The primary ResNet50 prediction remains active."))
-                else:
-                    # Second-opinion check is optional; stay silent for public users
-                    # when no Hugging Face token is configured.
-                    pass
+                        st.warning(tr("⚠️ **Secondary Disagreement:** The models predict different crops or conditions. Verify symptoms manually."))
+
+                    st.caption(
+                        tr("Second-opinion top 3") + ": "
+                        + " · ".join(f"{label} ({score:.1f}%)" for label, score in hf_top3)
+                    )
+                    st.caption(tr("Second opinion: MobileNetV2 plant-disease model from Hugging Face (38 classes, 14 crops), running locally."))
+                except Exception:
+                    st.caption(tr("Second-opinion model could not be loaded right now. The primary ResNet50 prediction remains active."))
 
                 # Save to session history (once per uploaded file, not per rerun)
                 history_key = f"{uploaded_file.name}:{uploaded_file.size}:{raw_class}"

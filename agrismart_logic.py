@@ -98,3 +98,43 @@ def full_bags_needed(quantity_kg: float, bag_size_kg: float = BAG_SIZE_KG) -> in
     if quantity_kg <= 0:
         return 0
     return math.ceil(quantity_kg / bag_size_kg)
+
+
+# Maps this app's 19 primary-model classes to the equivalent labels used by
+# the Hugging Face second-opinion model (38 PlantVillage classes).
+HF_LABEL_FOR_CLASS = {
+    "Apple___Apple_scab": "Apple Scab",
+    "Apple___Black_rot": "Apple with Black Rot",
+    "Apple___Cedar_apple_rust": "Cedar Apple Rust",
+    "Apple___healthy": "Healthy Apple",
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": "Corn (Maize) with Cercospora and Gray Leaf Spot",
+    "Corn_(maize)___Common_rust_": "Corn (Maize) with Common Rust",
+    "Corn_(maize)___Northern_Leaf_Blight": "Corn (Maize) with Northern Leaf Blight",
+    "Corn_(maize)___healthy": "Healthy Corn (Maize) Plant",
+    "Grape___Black_rot": "Grape with Black Rot",
+    "Grape___Esca_(Black_Measles)": "Grape with Esca (Black Measles)",
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": "Grape with Isariopsis Leaf Spot",
+    "Grape___healthy": "Healthy Grape Plant",
+    "Potato___Early_blight": "Potato with Early Blight",
+    "Potato___Late_blight": "Potato with Late Blight",
+    "Tomato___Bacterial_spot": "Tomato with Bacterial Spot",
+    "Tomato___Late_blight": "Tomato with Late Blight",
+    "Tomato___Septoria_leaf_spot": "Tomato with Septoria Leaf Spot",
+    "Tomato___Target_Spot": "Tomato with Target Spot",
+    "Tomato___Tomato_mosaic_virus": "Tomato Mosaic Virus",
+}
+
+
+def model_agreement(primary_class: str, second_opinion_label: str) -> str:
+    """Compare the primary prediction with the second-opinion label.
+
+    Returns "same", "same_crop" or "different".
+    """
+    expected = HF_LABEL_FOR_CLASS.get(primary_class)
+    if expected and expected.lower() == second_opinion_label.strip().lower():
+        return "same"
+    primary_crop = primary_class.split("___")[0].lower().replace("_(maize)", "")
+    label = second_opinion_label.lower()
+    if primary_crop and primary_crop in label:
+        return "same_crop"
+    return "different"
