@@ -107,6 +107,7 @@ URDU_UI = {
     "Sugarcane": "گنا",
     "Model for this crop is coming soon; library guidance only for now.": "اس فصل کا ماڈل جلد آ رہا ہے؛ ابھی صرف لائبریری رہنمائی ہے۔",
     "📩 Report this wrong result": "📩 یہ غلط نتیجہ رپورٹ کریں",
+    "Most common this session:": "اس سیشن میں سب سے عام:",
     "📂 Batch diagnosis (multiple leaves)": "📂 بیچ تشخیص (کئی پتے)",
     "Upload several leaf images": "کئی پتوں کی تصاویر اپلوڈ کریں",
     "Apple · Corn · Grape · Potato · Tomato · Wheat · Rice": "سیب · مکئی · انگور · آلو · ٹماٹر · گندم · چاول",

@@ -555,6 +555,14 @@ with st.sidebar:
                 st.rerun()
         except (ValueError, UnicodeDecodeError):
             st.error(tr("That file is not a valid AgriSmart history file."))
+    if st.session_state.history:
+        from collections import Counter
+
+        common = Counter(entry["disease"] for entry in st.session_state.history).most_common(3)
+        st.caption(tr("Most common this session:"))
+        for disease_name, count in common:
+            st.caption(f"• {disease_name} × {count}")
+
     if st.button(tr("📱 Install AgriSmart App"), key="install_btn", use_container_width=True):
         st.session_state.show_install_steps = not st.session_state.get("show_install_steps", False)
     if st.session_state.get("show_install_steps"):
