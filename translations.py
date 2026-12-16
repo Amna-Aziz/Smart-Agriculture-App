@@ -103,6 +103,7 @@ URDU_UI = {
     "Tomato": "ٹماٹر",
     "Choosing the crop stops the model from confusing one crop with another.": "فصل منتخب کرنے سے ماڈل ایک فصل کو دوسری نہیں سمجھے گا۔",
     "⚠️ The two models disagree, so treat this plan as provisional. Confirm the crop above and check symptoms before spraying.": "⚠️ دونوں ماڈلز متفق نہیں، اس لیے اس منصوبے کو عارضی سمجھیں۔ اسپرے سے پہلے اوپر فصل کی تصدیق کریں اور علامات دیکھیں۔",
+    "📱 Open install page": "📱 انسٹال پیج کھولیں",
     "📱 Install AgriSmart App": "📱 AgriSmart ایپ انسٹال کریں",
     "Install on your phone:": "اپنے فون پر انسٹال کریں:",
     "Android: Chrome menu ⋮ → Install app / Add to Home screen": "Android: Chrome مینو ⋮ ← Install app / Add to Home screen",

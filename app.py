@@ -554,6 +554,11 @@ with st.sidebar:
             "</div>",
             unsafe_allow_html=True,
         )
+        st.link_button(
+            tr("📱 Open install page"),
+            "https://amna-aziz.github.io/Smart-Agriculture-App/",
+            use_container_width=True,
+        )
     if st.button(tr("🗑️ Clear History")):
         st.session_state.history = []
         st.rerun()
