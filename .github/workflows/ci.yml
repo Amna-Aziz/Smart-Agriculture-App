@@ -16,8 +16,8 @@ jobs:
       - name: Install test tools
         run: pip install pytest ruff
       - name: Lint logic and tests
-        run: ruff check agrismart_logic.py tests/
+        run: ruff check .
       - name: Check app syntax
-        run: python -m compileall -q app.py agrismart_logic.py
+        run: python -m compileall -q .
       - name: Run tests
         run: pytest -q
