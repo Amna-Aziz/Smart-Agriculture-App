@@ -89,7 +89,7 @@ SPECIALIZED_CROPS = {
         ],
     },
     "Cotton": {
-        "url": "https://raw.githubusercontent.com/Amna-Aziz/Smart-Agriculture-App/main/models/cotton.onnx",
+        "url": "https://raw.githubusercontent.com/Amna-Aziz/Smart-Agriculture-App/main/models/cotton-upload.onnx",
         "labels": [
             "Cotton - Bacterial Blight", "Cotton - Curl Virus",
             "Cotton - Fusarium Wilt", "Cotton - Healthy",
