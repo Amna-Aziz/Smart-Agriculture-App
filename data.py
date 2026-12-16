@@ -128,6 +128,10 @@ SPECIALIZED_TREATMENT = {
     "Rice - Narrow Brown Leaf Spot": "Balanced potassium, clean seed and field sanitation usually control it; fungicide per label if severe.",
     "Rice - Rice Hispa": "Clip and destroy damaged leaf tips, avoid excess nitrogen; insecticide only per local advice and label.",
     "Rice - Sheath Blight": "Reduce plant density, avoid excess nitrogen, drain field briefly; approved fungicide (e.g. validamycin/hexaconazole) per label.",
+    "Cotton - Bacterial Blight": "Use certified treated seed, destroy crop residue, avoid overhead irrigation; copper-based spray only per local advice.",
+    "Cotton - Curl Virus": "Remove infected plants early, control whitefly per local advice, and use resistant varieties next season.",
+    "Cotton - Fusarium Wilt": "Remove wilted plants, rotate with non-host crops, and use resistant varieties.",
+    "Cotton - Healthy": "No disease detected. Keep scouting for whitefly and bollworm.",
     "Rice - Tungro": "Virus spread by leafhoppers: remove infected plants, control leafhoppers per local advice, use resistant varieties.",
 }
 

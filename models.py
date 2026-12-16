@@ -88,6 +88,15 @@ SPECIALIZED_CROPS = {
             "Wheat - Stripe Rust", "Wheat - Wheat Blast",
         ],
     },
+    "Cotton": {
+        "url": "https://raw.githubusercontent.com/Amna-Aziz/Smart-Agriculture-App/main/models/cotton.onnx",
+        "labels": [
+            "Cotton - Bacterial Blight", "Cotton - Curl Virus",
+            "Cotton - Fusarium Wilt", "Cotton - Healthy",
+        ],
+        "imagenet_norm": True,
+        "softmax": True,
+    },
     "Rice": {
         "url": "https://huggingface.co/RaiyanKhaan/KrishokTech-Models/resolve/main/03_rice_disease/rice_disease.onnx",
         "labels": [
@@ -120,9 +129,15 @@ def specialized_prediction(crop: str, image) -> list[tuple[str, float]] | None:
     try:
         session = load_specialized_model(crop)
         resized = image.convert("RGB").resize((224, 224))
-        array = (np.asarray(resized, dtype=np.float32) / 255.0).transpose(2, 0, 1)[None]
+        array = np.asarray(resized, dtype=np.float32) / 255.0
+        if SPECIALIZED_CROPS[crop].get("imagenet_norm"):
+            array = (array - [0.485, 0.456, 0.406]) / [0.229, 0.224, 0.225]
+        array = array.transpose(2, 0, 1)[None].astype(np.float32)
         input_name = session.get_inputs()[0].name
         probabilities = session.run(None, {input_name: array})[0][0]
+        if SPECIALIZED_CROPS[crop].get("softmax"):
+            exp = np.exp(probabilities - probabilities.max())
+            probabilities = exp / exp.sum()
         labels = SPECIALIZED_CROPS[crop]["labels"]
         order = np.argsort(probabilities)[::-1]
         return [(labels[i], float(probabilities[i])) for i in order]

@@ -442,8 +442,8 @@ st.markdown(f"""
     <p class="hero-title">{tr("Smart farming, made simple")}</p>
     <p class="hero-subtitle">{tr("Diagnose leaf disease, plan soil nutrition, and check spray weather — in English or Urdu.")}</p>
     <div class="hero-stats">
-        <div class="hero-stat"><b>40</b><span>{tr("Disease classes")}</span></div>
-        <div class="hero-stat"><b>7</b><span>{tr("Crops supported")}</span></div>
+        <div class="hero-stat"><b>44</b><span>{tr("Disease classes")}</span></div>
+        <div class="hero-stat"><b>8</b><span>{tr("Crops supported")}</span></div>
         <div class="hero-stat"><b>EN / اردو</b><span>{tr("Languages")}</span></div>
         <div class="hero-stat"><b>PDF + 🔊</b><span>{tr("PDF + audio reports")}</span></div>
     </div>
@@ -604,7 +604,7 @@ with tab1:
     col1, col2 = st.columns([1, 1], gap="large")
 
     with col1:
-        crop_options = ["Auto-detect", "Apple", "Corn", "Grape", "Potato", "Tomato", "Wheat", "Rice"]
+        crop_options = ["Auto-detect", "Apple", "Corn", "Grape", "Potato", "Tomato", "Wheat", "Rice", "Cotton"]
         selected_crop = st.selectbox(
             tr("Select your crop (recommended)"),
             crop_options,
@@ -648,7 +648,7 @@ with tab1:
 
     with col2:
         if uploaded_file is not None:
-            if selected_crop in ("Wheat", "Rice"):
+            if selected_crop in ("Wheat", "Rice", "Cotton"):
                 agent_slot = st.empty()
                 with agent_slot.container():
                     render_agent("scanning", height=330, tr=tr)
