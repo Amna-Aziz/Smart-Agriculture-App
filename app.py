@@ -22,7 +22,7 @@ st.set_page_config(
     page_title="AgriSmart AI - Decision Support System",
     page_icon="🌱",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 URDU_UI = {
@@ -469,6 +469,49 @@ st.markdown("""
     div[data-testid="stMetric"] { transition: transform .2s ease, box-shadow .2s ease; }
     div[data-testid="stMetric"]:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(27,94,32,.14); }
     .stButton button:active, .stDownloadButton button:active { transform: scale(.96); }
+
+
+    /* ---------- Responsive: tablet & mobile ---------- */
+    html, body { overflow-x: hidden; }
+    img { max-width: 100%; height: auto; }
+    .hero-title { font-size: clamp(1.8rem, 5.2vw, 2.55rem); }
+    .hero-subtitle { font-size: clamp(.95rem, 2.6vw, 1.05rem); }
+    div[data-testid="stTabs"] div[data-baseweb="tab-list"] {
+        overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    div[data-testid="stTabs"] div[data-baseweb="tab-list"]::-webkit-scrollbar { display: none; }
+    div[data-testid="stTabs"] button[data-baseweb="tab"] { white-space: nowrap; min-height: 48px; }
+    .stButton button, .stDownloadButton button { min-height: 48px; width: auto; }
+    input, textarea, select { font-size: 16px !important; }  /* prevents iOS auto-zoom */
+
+    @media (max-width: 1024px) {
+        .feature-grid { grid-template-columns: repeat(2, 1fr); }
+        .feature-card:last-child { grid-column: span 2; }
+        .block-container { padding-left: 1.2rem; padding-right: 1.2rem; }
+    }
+    @media (max-width: 760px) {
+        .block-container { padding: .8rem .9rem 2rem; }
+        .hero { padding: 1.6rem 1.25rem 1.3rem; border-radius: 18px; }
+        .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+        .hero-stat { min-width: 0; }
+        .feature-grid, .steps { grid-template-columns: 1fr; }
+        .feature-card:last-child { grid-column: auto; }
+        .feature-card:hover, .step:hover { transform: none; }  /* no tilt on touch */
+        .result-card, .panel-card { padding: 1.05rem 1.1rem; border-radius: 16px; }
+        .stButton button, .stDownloadButton button { width: 100%; }
+        div[data-testid="stMetric"] { padding: .65rem .8rem; }
+        div[data-testid="stMetricValue"] { font-size: 1.05rem; }
+        .empty-state { padding: 1.6rem 1rem; }
+        .leaf-float { display: none; }
+    }
+    @media (max-width: 420px) {
+        .hero-stats { grid-template-columns: 1fr 1fr; }
+        .hero-stat b { font-size: 1.05rem; }
+        .bubble, .crop-chips { font-size: .85rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
 
     @media (max-width: 760px) {
         .hero { padding: 1.7rem 1.4rem 1.4rem; border-radius: 18px; }
@@ -1009,6 +1052,12 @@ def render_agent(state: str = "idle", height: int = 300):
       .status { margin-top: 8px; color: #4C6B50; font-size: 13.5px; min-height: 19px; text-align: center; }
       .dots::after { content: ""; animation: dots 1.2s steps(4) infinite; }
       @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+      @media (max-width: 520px) {
+        .robot { transform-origin: center; scale: .82; }
+        .ring { width: 158px; height: 158px; } .ring2 { width: 188px; height: 188px; }
+        .bubble { font-size: 13.5px; padding: 8px 14px; }
+        .bar { width: 180px; }
+      }
       .bar { width: 220px; height: 8px; border-radius: 99px; background: #E0EEE0; margin-top: 10px; overflow: hidden; }
       .bar > div { height: 100%; width: 40%; border-radius: 99px;
                    background: linear-gradient(90deg,#2E7D32,#9CCC65); animation: slideBar 1.3s ease-in-out infinite; }
