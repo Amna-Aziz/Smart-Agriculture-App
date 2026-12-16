@@ -225,6 +225,10 @@ st.markdown("""
         box-shadow: 0 14px 30px rgba(46,125,50,.55);
         color: #fff !important;
     }
+    [data-testid="stSidebar"] [data-testid="stLinkButton"] a {
+        color: #1B5E20 !important; font-weight: 800 !important;
+        background: #E8F5E9 !important; border-radius: 12px !important;
+    }
     .install-steps {
         margin-top: .6rem; padding: 14px 16px; border-radius: 14px;
         background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
