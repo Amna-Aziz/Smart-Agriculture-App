@@ -205,6 +205,23 @@ st.markdown("""
     .breakdown-bar div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #66BB6A, #1B5E20); }
     .breakdown-pct { font-size: .8rem; color: #5B6B5D; margin-top: .3rem; }
     @media (max-width: 640px) { .breakdown-grid { grid-template-columns: 1fr; } }
+    .st-key-install_btn button {
+        background: linear-gradient(120deg,#2E7D32,#66BB6A) !important;
+        color: #fff !important; border: none !important; border-radius: 14px !important;
+        font-weight: 800 !important; padding: .8rem 1rem !important;
+        box-shadow: 0 10px 24px rgba(46,125,50,.45);
+        transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .st-key-install_btn button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(46,125,50,.55);
+        color: #fff !important;
+    }
+    .install-steps {
+        margin-top: .6rem; padding: 14px 16px; border-radius: 14px;
+        background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18);
+        color: #E8F5E9; font-size: .92rem; line-height: 1.7;
+    }
     .footer-note { text-align: center; color: #8AA08D; font-size: .82rem; margin-top: 2.4rem; }
 
     /* ---------- 3D & motion layer ---------- */
@@ -525,83 +542,18 @@ with st.sidebar:
                 st.rerun()
         except (ValueError, UnicodeDecodeError):
             st.error(tr("That file is not a valid AgriSmart history file."))
-    import streamlit.components.v1 as components
-
-    components.html(
-        """
-        <style>
-          body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; }
-          #installBtn {
-            width:100%; padding:14px 18px; border:none; border-radius:14px; cursor:pointer;
-            background:linear-gradient(120deg,#2E7D32,#66BB6A); color:#fff;
-            font-size:16px; font-weight:800; letter-spacing:.2px;
-            box-shadow:0 10px 24px rgba(46,125,50,.45);
-            transition:transform .18s ease, box-shadow .18s ease;
-          }
-          #installBtn:hover { transform:translateY(-2px); box-shadow:0 14px 30px rgba(46,125,50,.55); }
-          #installBtn:active { transform:translateY(0); }
-          #installSteps {
-            display:none; margin-top:10px; padding:14px 16px; border-radius:14px;
-            background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
-            color:#E8F5E9; font-size:14px; line-height:1.65;
-          }
-          #installSteps b { color:#A5D6A7; }
-        </style>
-        <button id="installBtn">📱 Install AgriSmart App</button>
-        <div id="installSteps"></div>
-        <script>
-          let deferredPrompt = null;
-          const doc = window.parent.document;
-          // PWA hints for the host page
-          try {
-            if (!doc.querySelector('meta[name="theme-color"]')) {
-              const meta = doc.createElement('meta');
-              meta.name = 'theme-color'; meta.content = '#1B5E20';
-              doc.head.appendChild(meta);
-            }
-            if (!doc.querySelector('link[rel="manifest"]')) {
-              const manifest = {
-                name: 'AgriSmart AI', short_name: 'AgriSmart',
-                start_url: window.parent.location.href, display: 'standalone',
-                background_color: '#0B2E13', theme_color: '#1B5E20',
-                icons: [{ src: 'https://agrismart-ai-amna.streamlit.app/favicon.ico',
-                          sizes: '192x192', type: 'image/x-icon' }]
-              };
-              const link = doc.createElement('link');
-              link.rel = 'manifest';
-              link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
-              doc.head.appendChild(link);
-            }
-          } catch (e) {}
-          window.parent.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault(); deferredPrompt = e;
-          });
-          document.getElementById('installBtn').addEventListener('click', async () => {
-            if (deferredPrompt) {
-              deferredPrompt.prompt();
-              await deferredPrompt.userChoice;
-              deferredPrompt = null;
-              return;
-            }
-            const ua = navigator.userAgent || '';
-            const steps = document.getElementById('installSteps');
-            if (/iPhone|iPad|iPod/i.test(ua)) {
-              steps.innerHTML = '<b>iPhone par install:</b><br>1. Neeche <b>Share</b> button dabayen<br>2. <b>Add to Home Screen</b> chunein<br>3. <b>Add</b> dabayen — AgriSmart app ki tarah khulega.';
-            } else if (/Android/i.test(ua)) {
-              steps.innerHTML = '<b>Android par install:</b><br>1. Chrome menu <b>⋮</b> dabayen<br>2. <b>Install app</b> ya <b>Add to Home screen</b> chunein<br>3. <b>Install</b> dabayen — AgriSmart app ki tarah khulega.';
-            } else {
-              steps.innerHTML = '<b>Computer par install:</b><br>1. Address bar ke right side <b>install icon</b> dekhen, ya Chrome menu <b>⋮</b> kholen<br>2. <b>Install AgriSmart</b> / <b>Save and share → Install page as app</b> chunein<br>3. Phone ke liye ye link phone par kholen aur wahan Install dabayen.';
-            }
-            steps.style.display = steps.style.display === 'block' ? 'none' : 'block';
-            window.parent.postMessage({
-              type: 'streamlit:setFrameHeight',
-              height: steps.style.display === 'block' ? 300 : 64
-            }, '*');
-          });
-        </script>
-        """,
-        height=64,
-    )
+    if st.button(tr("📱 Install AgriSmart App"), key="install_btn", use_container_width=True):
+        st.session_state.show_install_steps = not st.session_state.get("show_install_steps", False)
+    if st.session_state.get("show_install_steps"):
+        st.markdown(
+            "<div class='install-steps'>"
+            f"<b>{tr('Install on your phone:')}</b><br>"
+            f"{tr('Android: Chrome menu ⋮ → Install app / Add to Home screen')}<br>"
+            f"{tr('iPhone: Share button → Add to Home Screen')}<br>"
+            f"{tr('Computer: address-bar install icon, or Chrome menu ⋮ → Install page as app')}"
+            "</div>",
+            unsafe_allow_html=True,
+        )
     if st.button(tr("🗑️ Clear History")):
         st.session_state.history = []
         st.rerun()
